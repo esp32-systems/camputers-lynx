@@ -37,6 +37,8 @@ extern DBGINFOFUNCTION dbgInfo;                                                 
 #define DBG_DATA        (2)
 #define DBG_HIGHLIGHT   (3)
 #define DBG_BREAKPOINT  (4)
+#define DBG_BAR         (5)                                                         // The bars above and below
+#define DBG_COLOURS     (6)
 
 typedef struct _DebuggerCell {
     uint8_t character;                                                              // $20-$7F
@@ -45,7 +47,7 @@ typedef struct _DebuggerCell {
 
 extern DBGCELL dbgGrid[GRID_HEIGHT][GRID_WIDTH];
 extern uint8_t dbgRowShift[GRID_HEIGHT];                                            // Each row moved right, in font pixels.
-extern const uint16_t dbgColours[5];                                                // 0xRGB, 4 bits each.
+extern const uint16_t dbgColours[DBG_COLOURS];                                                // 0xRGB, 4 bits each.
 extern uint8_t debuggerFont[];                                                      // 5 x 7, $20-$7F
 
 void DBGDrawScreen(void);                                                           // Fill the grid.

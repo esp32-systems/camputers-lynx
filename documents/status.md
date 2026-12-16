@@ -1,6 +1,6 @@
 # Status : where the work is, for resuming
 
-Written 16th December 2026. The plan is `documents/plan.md` ; its order of work is section 5.
+Written 16th December 2026. The plan is `documents/plan.md` ; its order of work is section 4.
 
 ## Done
 

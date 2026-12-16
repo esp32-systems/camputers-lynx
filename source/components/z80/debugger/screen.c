@@ -21,9 +21,12 @@
 //                                      segments, cycles)
 //          Rows 17-24                  Memory from the data address
 //
+//      The disassembly is in lower case. platform.c puts a solid blue bar above and below.
+//
 
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
 #include "common_module.h"
 #include "z80_module.h"
 #include "z80_debugger.h"
@@ -38,7 +41,7 @@ DBGCELL dbgGrid[GRID_HEIGHT][GRID_WIDTH];
 uint8_t dbgRowShift[GRID_HEIGHT];
 static DBGCELL work[GRID_HEIGHT][GRID_WIDTH];
 static uint8_t workShift[GRID_HEIGHT];
-const uint16_t dbgColours[5] = { 0x004,0x0F0,0x0FF,0xFF0,0xF00 };
+const uint16_t dbgColours[DBG_COLOURS] = { 0x004,0x0F0,0x0FF,0xFF0,0xF00,0x00F };
 
 static __attribute__((noinline)) void _Text(int col,int row,const char *text,int colour,int background) {
     for (col += LEFT_MARGIN;*text != '\0' && col < GRID_WIDTH - LEFT_MARGIN;text++,col++) {
@@ -73,6 +76,7 @@ void DBGDrawScreen(void) {
         _Hex(0,row,a,4,isPC ? DBG_HIGHLIGHT : DBG_ADDRESS,(a == dbg.breakpoint) ? DBG_BREAKPOINT : DBG_BACKGROUND);
         int size = Z80Disassemble(a,buffer,dbgPeek);
         buffer[17] = '\0';
+        for (char *c = buffer;*c != '\0';c++) *c = tolower((unsigned char)*c);       // In lower case
         _Text(5,row,buffer,isPC ? DBG_HIGHLIGHT : DBG_DATA,DBG_BACKGROUND);
         a += size;
     }

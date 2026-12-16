@@ -22,6 +22,12 @@ From <https://github.com/Board-Folk/Camputers-Lynx/tree/main/Lynx%2096> (16th De
 
 This is the schematic for the 48K and 96K, so it replaces the 128K's (`~/Downloads/Lynx 128 (AKL v1.0).pdf`) for the memory, banks and ports.
 
+## The ROMs' disassembly (online, not copied)
+
+<https://github.com/w5Mike/Lynx-Rom-Analysis> (Mike Panter ; read 16th December 2026, commit `86f5c45`) : a disassembly of the 48K's L014 ROM (`Lynx_48k_Rom.ASM`, set 1 here, which it reassembles to exactly) and the 96K's (`Lynx_96k_Rom.ASM`), with labels and comments from Camputers' own 1984 source of the "Davis" ROM (set 2), the system variables (`Lynx.def`), BASIC's tokens and the font. Some of its comments were written by an AI and may be wrong, it says. "Free to distribute, with attribution" ; read for information, as MAME is (plan decision 4).
+
+It agrees with what was found from the ROMs (`hardware.md`) : the NMI vector at $6294 (`SYSVAR_NMIRAM`, to $3B32, not implemented), and the tape's variables $629C-$629F (`CASLEV` the input threshold, `COARSE` and `FINE` the speed, `SYNCLEN` the leader) set by `TAPE` from the table at $0DAD. It adds $62A0 (`PLYLEV`) : the DAC level LOAD sets as the tape input comparator's reference.
+
 ## Not here yet
 
 - A technical manual for the 48K / 96K, as such, if there is one : the user manual's appendices, the DOS programming paper and the schematic cover most of it.
