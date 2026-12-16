@@ -17,10 +17,10 @@
 #       emulator reads them.
 #
 #       How it reads (the ROM's tape format, tap2wav.py) : a bit is one cycle of a wave, a 0
-#       half as long as a 1. A bit starts at the wave's middle going down, and the first half
-#       of its cycle is timed, from the falling zero crossing to the rising one, as the ROM
-#       does ; a recording the other way up the other way round, whichever reads better.
-#       A leader gives a 0's
+#       half as long as a 1. A bit starts at the wave's middle going down : each is timed
+#       from its falling zero crossing to the next bit's (a block's last bit, to its rising
+#       one, as the ROM times the first half) ; a recording the other way up the other way
+#       round, whichever reads better. A leader gives a 0's
 #       length ; then the bits are read to the $A5 after it, and the block's bytes after that,
 #       as many as its kind says : a name ("NAME"), B (a BASIC program), M (machine code).
 #
@@ -62,10 +62,12 @@ def readWav(name):
     return mono,rate
 
 def cycles(samples,rate,rising):
-    """The first half of each bit's cycle : its length in seconds, and where it ends. A bit
-       starts at the wave's middle going down (falling, or rising if the recording is the
-       other way up), and this half ends when it comes back up through the middle, inside
-       the bit, as the ROM times it.
+    """Each bit's length in seconds, halved, and where its first half ends. A bit starts at
+       the wave's middle going down (falling, or rising if the recording is the other way
+       up), and its first half ends when it comes back up through the middle, inside the
+       bit, as the ROM times it. The whole bit, to where the next one starts, is used where
+       there is a next one, so that what stretches one half and shrinks the other (the
+       recording's filtering) cancels out ; a block's last bit has only its first half.
 
        The recording is smoothed a little (noise), its DC taken out (a running average), and
        a crossing is where it passes the middle, found between two samples, once it has gone
@@ -79,7 +81,7 @@ def cycles(samples,rate,rising):
     level = level[len(level) * 9 // 10] if level else 1.0                           # Most of it is below this
     hysteresis = (level or 1.0) * 0.25
     average,previous = 0.0,0.0
-    found,start,high = [],None,False
+    halves,start,high = [],None,False
     for i,v in enumerate(smooth):
         average += (v - average) / (rate * 0.01)                                    # About 16Hz down : the DC
         v -= average
@@ -98,8 +100,14 @@ def cycles(samples,rate,rising):
         if begins:
             start = at
         elif start is not None:
-            found.append(((at - start) / rate,at / rate))
+            halves.append((start,at))
             start = None
+    found = []                                                                      # Each bit, as long as half of it :
+    for i,(begin,end) in enumerate(halves):                                         # the whole bit, to the next one's
+        half = end - begin                                                          # start, if it follows on ; else the
+        if i + 1 < len(halves) and halves[i + 1][0] - begin < half * 6:              # first half (a block's last bit).
+            half = (halves[i + 1][0] - begin) / 2
+        found.append((half / rate,end / rate))
     return found
 
 def _middle(smooth,i,average,high):
@@ -149,7 +157,9 @@ class Reader:
         self.p += 1
         if length < self.zero * 0.6 or length > self.zero * 2.8:                    # A gap, or noise
             return None
-        return 1 if length > self.zero * 1.5 else 0
+        bit = 1 if length > self.zero * 1.5 else 0
+        self.zero += ((length / 2 if bit else length) - self.zero) / 64            # Following the tape's speed
+        return bit
 
     def sync(self):
         """To the $A5 after a leader."""
@@ -173,7 +183,8 @@ class Reader:
         return value
 
     def block(self):
-        """A block's bytes, as many as its kind says ; None if it breaks off."""
+        """A block's bytes, as many as its kind says, and whether they were all there (a
+           block cut short is kept : the emulator loads what there is)."""
         out = bytearray()
         def take(n):
             for _ in range(n):
@@ -184,46 +195,43 @@ class Reader:
             return True
         word = lambda at: out[at] | (out[at + 1] << 8)
         if not take(1):
-            return None
+            return None,False
         if out[0] == ord('"'):                                                      # "NAME"
             while len(out) < 80:
                 if not take(1):
-                    return None
+                    return out,False
                 if out[-1] == ord('"'):
-                    return out
-            return None
+                    return out,True
+            return out,False
         if out[0] == ord('B'):                                                      # B length program run (2) byte
-            if not take(2) or not take(word(1) + 3):
-                return None
-            return out
+            return out,take(2) and take(word(1) + 3)
         if out[0] == ord('M'):                                                      # M length address code sum E run
-            if not take(4) or not take(word(1) + 1) or not take(1):
-                return None
+            if not (take(4) and take(word(1) + 1) and take(1)):
+                return out,False
             if out[-1] == ord('N'):                                                 # Another M block follows
-                return out
-            if not take(2):
-                return None
-            return out
+                return out,True
+            return out,take(2)
         while True:                                                                 # Not known : to where it stops
             b = self.byte()
             if b is None:
-                return out
+                return out,True
             out.append(b)
 
 def decode(lengths,verbose):
-    """The blocks found : (the .tap, its names, how many broke off, the cycles, how many
+    """The blocks found : (the .tap, its names, how many were cut short, the cycles, how many
        were names, B or M)."""
     reader = Reader(lengths,verbose)
     tap,names,bad,known = bytearray(),[],0,0
     while reader.findLeader() is not None:
         if not reader.sync():
             continue
-        data = reader.block()
+        data,complete = reader.block()
         if data is None:
+            continue
+        if not complete:
             bad += 1
             if verbose:
-                print("  a block broke off at {0:.2f}s".format(reader.lengths[min(reader.p,len(reader.lengths) - 1)][1]))
-            continue
+                print("  a block cut short at {0:.2f}s".format(reader.lengths[min(reader.p,len(reader.lengths) - 1)][1]))
         if data[0] == ord('"'):
             names.append(data[1:-1].decode("latin-1"))
         if data[0] in b'"BM':
@@ -255,4 +263,4 @@ if __name__ == "__main__":
         sys.exit("wav2tap.py : nothing found in " + args.wav)
     open(args.tap,"wb").write(tap)
     print("{0} : {1} ({2} bytes){3}".format(args.tap,", ".join('"' + n + '"' for n in names) or "no names",
-                                            len(tap),", {0} bad blocks".format(bad) if bad else ""))
+                                            len(tap),", {0} cut short".format(bad) if bad else ""))

@@ -2,7 +2,7 @@
 
 Written 16th December 2026. A plan for a Camputers Lynx emulator, the 48K and 96K models, on the Olimex ESP32-P4-PC board, with the same code on a PC (SDL3). It is built the way `/aux/claude/c65-emulator` is, with the Z80 from `/aux/claude/old/enterprise-plus`.
 
-The hardware facts were first written from memory, then checked against the 48K / 96K schematic, the manuals, MAME's `camplynx.cpp` and the ROMs' disassembly (for information only : no code from MAME or Jynx is copied, section 6). What was found is in `documents/hardware.md` ; *(check)* marks what is still open.
+The hardware facts were first written from memory, then checked against the 48K / 96K schematic, the manuals, MAME's `camplynx.cpp` and the ROMs' disassembly (for information only : no code from MAME or Jynx is copied, section 6). What was found is in `documents/hardware.md`, with what is still open in its section 7.
 
 ## 1. What it is
 
@@ -94,13 +94,13 @@ Timing (step 9) : a frame is 80384 T-states (314 lines of 256, as BASIC sets the
 - The ROM switches the tape with the 6845's R12 : bit 5 (MA13) on to read, bit 4 (MA12) on to write ; port $80 bit 1 is the motor relay. The trap at $0B65 selects R12 as the ROM does.
 - The format : the `.tap` files PALE and Jynx share, which `tapes/` holds. `maketap.py` makes them.
 - A tape is chosen in the tape list (F7), the menu, `lynx.cfg` or `-load` (`-run` runs it).
-- Real tape audio : not in the emulator. `wav2tap.py` (to write) turns a recording into a `.tap` on the PC, tested against `tap2wav.py`'s output and then real recordings.
+- Real tape audio : not in the emulator. `tap2wav.py` makes the sound the ROM would SAVE a `.tap` as, at any TAPE speed ; `wav2tap.py` reads a recording back, at any speed, either way up, following the tape's speed. Tested by round trips of every tape in `tapes/`, plain and made to sound like a cassette (band limited, wow and flutter, hiss, hum, 8 bit, 22kHz) ; not yet on a real recording (there is none). Under heavy noise a block's last bit, timed from its first half only, can be lost.
 
 ### 2.7 Disks (96K) (lynx_disk.c, step 11)
 
 - The DOS expansion pack : an FD1793 at ports $50-$57 (reads $50-$53, writes $54-$57), the drive control latch at $58 (drive, side, motor, the DOS ROM in or out), and the Lynx DOS 1.0 ROM (`roms/lynxdos-1.0-e000.rom`) at $E000 (`hardware.md` 3.6). `XROM` starts it ; then `EXT DIR`, `EXT LOAD "name"`, `EXT MLOAD "name"`. An option to type `XROM` at start up.
 - The controller emulated at the command level (restore, seek, step, read / write sector, read address, write track), with the status register and DRQ / INTRQ as DOS polls them : not cycle exact. Written here : MAME and Jynx for the facts only.
-- The disks : 5.25", 40 tracks single sided (200K) or 80 double sided (800K), 10 sectors of 512 bytes a track (the DOS manual). The `.LDF` image format *(check : its header)*. Two drives ; writes go into the image at once.
+- The disks : 5.25", 40 tracks single sided (200K) or 80 double sided (800K), 10 sectors of 512 bytes a track (the DOS manual). The `.LDF` image : the sectors one after another, no header, the size saying which disk (`hardware.md` 3.6). Two drives ; writes go into the image at once.
 - Chosen in the menu and `lynx.cfg`, and with `-disk` / `-disk1` ; on the 48K there is no disk pack.
 - MAME's `camplynx_flop.xml` lists the disks there are, to test with.
 
@@ -130,11 +130,11 @@ The working rules are c65-emulator's : the file header style, the commit message
 The steps done have their names in bold italic.
 
 1. ***The skeleton*** : the environment, hardware layer, runtime, scripts copied from c65-emulator, `library` renamed `components`, `hello` and the tests left out ; the Z80 and its debugger from enterprise-plus ; a `lynx` app that runs a test program on the Z80. Builds for the PC and the board.
-2. **Finding out** : the hardware facts marked *(check)*, from the schematic, the manuals, MAME's source and the ROMs' disassembly, into `documents/hardware.md` : for both models. Still to do : the read order when more than one bank is read enabled, what reads of the video RAM without VSEL see, the video RAM's refresh through IC51, the expansion plug against PL2, the `.LDF` format.
+2. ***Finding out*** : the hardware facts marked *(check)*, from the schematic, the manuals, MAME's source and the ROMs' disassembly, into `documents/hardware.md` : for both models.
 3. ***The machine, booting (48K)*** : memory, banks, the 6845, video. The Lynx's start up screen.
 4. ***The keyboard*** : BASIC's prompt ; `PRINT 1+1` typed on the PC's keyboard.
 5. ***control.py*** : type, screen (the font matching), ready, peek, poke, registers, reset, pause. The headless test of section 5.
-6. **Tapes** : the trap, `.tap` images, `-load`, `-run`, `maketap.py`, `wav2tap.py` (and `tap2wav.py` to test it), `control.py` copying files. Still to do : `wav2tap.py` and `tap2wav.py`.
+6. ***Tapes*** : the trap, `.tap` images, `-load`, `-run`, `maketap.py`, `wav2tap.py` (and `tap2wav.py` to test it), `control.py` copying files.
 7. ***The menu*** (F12), `lynx.cfg`.
 8. ***Sound*** : the DAC. ***Joysticks*** : the Joystick Interface pack (section 2.4), gamepads and the keypad.
 9. ***Timing*** : the opcode fetch wait and the video RAM windows (section 2.1), so the Lynx runs at its own speed ; flat out measured on the board and the PC.

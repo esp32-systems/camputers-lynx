@@ -6,7 +6,7 @@ Written 16th December 2026. The plan is `documents/plan.md` ; its order of work 
 
 | Step | | Where |
 | --- | --- | --- |
-| 1 | The skeleton | Local git repository, branch `main` ; no remote yet |
+| 1 | The skeleton | Git repository, branch `main`, on Codeberg |
 | 3-9 | Boot, keyboard, `control.py`, tapes, menu, sound and joysticks, timing | See the end |
 | - | The manuals typeset : `96k.pdf`, `dos.pdf` (reconstructed), `joystick.pdf`, `forth.pdf`, `48k.pdf` | `documents/manuals` |
 | - | `documents/hardware.md` : checked against the schematic (16th December) : the decoders, both latches, the data bus, the DAC, the 6845's select, INT from CURSOR, an NMI from port $84 bit 7, and how the CPU reaches the video RAM (VSEL, ESEL, DSEL) | `documents` |
@@ -23,9 +23,11 @@ Written 16th December 2026. The plan is `documents/plan.md` ; its order of work 
 
 ## To do next
 
-1. Review of the plan (asked for, 16th December).
-2. The remote (Codeberg, as the other projects) : the repository is local.
-4. Step 2 : the facts marked *(check)* in `documents/hardware.md` (begun : the ports, banks, keyboard, video, disks, from the schematic, the manuals and MAME's notes).
+1. Step 11 : disks (the DOS pack, `.LDF` images).
+2. Step 12 : the documents.
+3. `wav2tap.py` on a real recording, when there is one.
+
+Done on 16th December : the plan reviewed and brought up to date ; step 2 (`documents/hardware.md` has the schematic, ROM and disassembly findings, what is left in its section 7) ; step 6 (`tap2wav.py`, `wav2tap.py`) ; the remote is Codeberg (`origin`).
 
 ## Notes
 
@@ -51,3 +53,12 @@ Written 16th December 2026. The plan is `documents/plan.md` ; its order of work 
 - Step 9 : a frame is 80384 T-states (314 lines), a wait in each opcode fetch with the ROMs on. Checked by the compliance script, not against a real Lynx.
 - Programs' own loaders read bits through $62A3 (the ROM's $0CD4, trapped) : the Level 9 adventures.
 - `assembler`, `dump`, `simdisc` and `panik` (48K) are only loaders ; `power blaster` has a bad checksum ; `star rover` has no PROC ENDGAME.
+
+## 16th December 2026 : steps 2 and 6, more tapes
+
+- `documents/hardware.md` : no *(check)* left but in its section 7. New : the IM6402 UART at $82 / $84 (the 96K's serial printer), port $80 bit 0 switches the speaker, the tape is switched by the 6845's R12 (bits 4 and 5), the tape format and speeds, the 48K's RAM decoding, the read path (ROM, then user RAM and the video latch on one bus), IC73's open input is `/RDEN0`, the expansion plug as the manual's, the `.LDF` format.
+- `documents/library/references.md` : Mike Panter's disassembly of the ROMs (online, not copied).
+- `scripts/tap2wav.py`, `scripts/wav2tap.py` (step 6). The round trip test and the cassette effects are in the session scratchpad.
+- The debugger : blue bars above and below, centred, the disassembly in lower case.
+- `tapes/games` : 21 more from `LynxSoftware.zip` (Jet Set Willy (96K) among them), and better copies of `mazeman` (without the junk after it) and `power blaster` (its checksum right). All 23 load and run. A second Gridtrap is `gridtrap (alt).tap`, and a one file Panik `panik, one file (96k).tap` (a name ending (2) would be read as a part).
+- A start up beep (ending the flat out start at the first DAC write) was tried and taken out : not worth it.
