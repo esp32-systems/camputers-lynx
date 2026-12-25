@@ -1,0 +1,20 @@
+  -48k, -set2, -96k   which Lynx : a 48K, one with ROM set 2, or a 96K (the last one the menu
+                      chose ; at first a 48K)
+  -load <file>        put a .tap in, and load its first program (as a 96K, if it needs one)
+  -run                and run it (a program that starts itself does anyway)
+  -speed <n>          run at n times the speed (1-16) ; 0, or max, is flat out
+  -type <text>        type it when BASIC is ready : \n is RETURN
+  -padkeys            gamepad 1 presses the cursor keys and space
+  -black              show the video RAM's blanking black, as the Lynx does (it is grey)
+  -rom <file>         another ROM for that Lynx, from $0000 (16K, or 20K or 24K for the 96K)
+  -frames <n>         run for n frames, then close
+  -screenshot <file>  save the display, as a PPM file on the PC, when it closes
+  -dump <file>        save the memory when it closes : the 64K of RAM, blue, red, the
+                      alternate green, green, and the registers
+  -wav <file>         record the sound (16 bit mono)
+
+Print Screen (or F12) the menu, Scroll Lock the debugger, Ctrl-F12 turbo, Ctrl-Escape restart.
+
+Its ROMs go in roms/lynx on the storage : see documents/roms.md.
+
+Example : lynx -load "tapes/games/sultan's maze.tap" -run

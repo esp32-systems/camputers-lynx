@@ -160,6 +160,7 @@ void LYNXTypeText(const char *text) {
  */
 void LYNXTapeAutoLoad(bool run) { autoLoad = run ? 2 : 1; }
 
+int LYNXTypingLeft(void) { return typeTo - typeFrom + (pressFrames > 0 ? 1 : 0); }
 bool LYNXIsTyping(void) { return typeFrom < typeTo || pressFrames > 0; }
 
 /**

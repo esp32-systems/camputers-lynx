@@ -21,9 +21,17 @@ enum { UP = 0x01,DOWN = 0x02,LEFT = 0x04,RIGHT = 0x08,FIRE = 0x20 };
 
 static uint8_t pads[2];                                                             // 1 is pressed
 
+static uint8_t heldButtons[2];                                                      // control.py's
+static int heldFrames[2];                                                           // For how long, 0 until changed
+
+void LYNXHoldJoystick(int player,uint8_t buttons,int frames) {
+    heldButtons[player & 1] = (buttons & 0x0F) | ((buttons & 0x10) ? FIRE : 0);heldFrames[player & 1] = frames;
+}
+
 void LYNXJoystickUpdate(void) {
     for (int i = 0;i < 2;i++) {
-        pads[i] = 0;
+        pads[i] = heldButtons[i];
+        if (heldFrames[i] > 0 && --heldFrames[i] == 0) heldButtons[i] = 0;
         HIDGAMEPAD *g = HIDReadGamepad(i);
         if (g == NULL || !g->connected) continue;                                   // (Not the keyboard's letters)
         if (g->dy < 0) pads[i] |= UP;

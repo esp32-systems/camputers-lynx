@@ -15,7 +15,7 @@
 #       and its sources below.
 #
 cmake_minimum_required(VERSION 3.13)
-project(runtime)
+project(runtime C)
 
 if (NOT CMAKE_BUILD_TYPE)                                                           # Optimised, unless asked otherwise
     set(CMAKE_BUILD_TYPE Release)                                                   # (-DCMAKE_BUILD_TYPE=Debug).
@@ -51,7 +51,7 @@ add_compile_options(-Wall -Wno-unused-variable -Wno-unused-function -Werror -Wno
 include_directories(include)
 set(LIBDIR ${ROOTDIR}/components)
 include_directories(${LIBDIR}/include)
-foreach(part common display usb keyboard hid sound storage z80 lynx control)
+foreach(part common display usb hid keyboard sound storage roms z80 lynx network control)
     include_directories(${LIBDIR}/${part}/include)
 endforeach()
 
@@ -90,16 +90,17 @@ include_directories(${CMAKE_BINARY_DIR}/generated)
 include_directories(${LIBDIR}/z80/debugger)
 
 file(GLOB_RECURSE SHARED_LIB
+    "${LIBDIR}/common/src/font.c"
     "${LIBDIR}/keyboard/src/*.c"
     "${LIBDIR}/hid/src/*.c"
+    "${LIBDIR}/roms/src/*.c"
     "${LIBDIR}/z80/src/*.c"
     "${LIBDIR}/lynx/src/*.c"
+    "${LIBDIR}/network/src/network.c"
     "${LIBDIR}/control/src/*.c")
 if (CPU_DEBUGGER)
     file(GLOB debugger_sources "${LIBDIR}/z80/debugger/*.c")
     list(APPEND SHARED_LIB ${debugger_sources})
-else()
-    list(APPEND SHARED_LIB "${LIBDIR}/z80/debugger/debugger_font.c")
 endif()
 list(APPEND SHARED_LIB
     ${LIBDIR}/display/src/draw.c
@@ -109,7 +110,7 @@ list(APPEND SHARED_LIB
 
 #
 #       The library parts are a static library, as they are on the board : an application
-#       gets only the parts it uses.
+#       gets only the parts it uses (the tests have no machine).
 #
 add_library(shared STATIC ${SHARED_LIB})
 #
@@ -124,6 +125,16 @@ add_dependencies(shared build_commit)
 target_link_libraries(shared PRIVATE SDL3::SDL3)
 add_executable(runtime ${APP_TOP_SOURCES} ${APP_SOURCES} ${RUNTIME_SOURCES})
 target_link_libraries(runtime PRIVATE shared SDL3::SDL3 m)
+#
+#       http:// and https:// need libcurl. Without it the rest still works.
+#
+find_package(CURL)
+if (CURL_FOUND)
+    target_compile_definitions(runtime PRIVATE HAVE_CURL)
+    target_link_libraries(runtime PRIVATE CURL::libcurl)
+else()
+    message(STATUS "libcurl isn't here, so http:// and https:// won't work")
+endif()
 if (WIN32)
     target_link_libraries(runtime PRIVATE ws2_32)                                   # -control's TCP port
 endif()

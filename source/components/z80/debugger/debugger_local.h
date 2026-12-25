@@ -16,12 +16,14 @@ typedef struct _DebuggerState {
     bool showing;                                                                   // The debugger screen is shown
     uint16_t codeAddress;                                                           // Top of the disassembly
     uint16_t dataAddress;                                                           // Start of the memory dump
+    int page;                                                                       // The memory dump's page, -1 as the Z80 sees
     int breakpoint;                                                                 // The breakpoint (F9), -1 none
     int stepBreakpoint;                                                             // Where step over stops, -1 none
 } DEBUGGERSTATE;
 
 extern DEBUGGERSTATE dbg;
 extern uint8_t (*dbgPeek)(uint16_t address);                                        // Read memory, no side effects
+uint8_t DBGReadData(uint16_t address);                                              // For the dump : the page, or as the Z80
 extern DBGINFOFUNCTION dbgInfo;                                                     // The machine's lines
 
 //
@@ -37,8 +39,6 @@ extern DBGINFOFUNCTION dbgInfo;                                                 
 #define DBG_DATA        (2)
 #define DBG_HIGHLIGHT   (3)
 #define DBG_BREAKPOINT  (4)
-#define DBG_BAR         (5)                                                         // The bars above and below
-#define DBG_COLOURS     (6)
 
 typedef struct _DebuggerCell {
     uint8_t character;                                                              // $20-$7F
@@ -47,7 +47,7 @@ typedef struct _DebuggerCell {
 
 extern DBGCELL dbgGrid[GRID_HEIGHT][GRID_WIDTH];
 extern uint8_t dbgRowShift[GRID_HEIGHT];                                            // Each row moved right, in font pixels.
-extern const uint16_t dbgColours[DBG_COLOURS];                                                // 0xRGB, 4 bits each.
+extern const uint16_t dbgColours[5];                                                // 0xRGB, 4 bits each.
 extern uint8_t debuggerFont[];                                                      // 5 x 7, $20-$7F
 
 void DBGDrawScreen(void);                                                           // Fill the grid.

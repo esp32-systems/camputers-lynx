@@ -13,7 +13,7 @@
 
 #include <stdio.h>
 #include <string.h>
-#include "lynxpc.h"
+#include "lynx.h"
 
 #define LYNX_CLOCK      (4000000)                                                   // The Z80's T-states a second
 

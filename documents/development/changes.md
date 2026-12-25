@@ -1,0 +1,19 @@
+# Changes
+
+Newest first.
+
+## 25th December 2026 : the reference design
+
+It now follows `common/reference.md`. No program's picture, memory or sound changed (`../validation.md`).
+
+- **The ROMs are files**, in `/roms/lynx` on the SD card, and no longer built in or in the repository (`../roms.md`).
+- **The tapes, manuals and schematics are out of the repository** too, as they aren't ours to publish. They are still in the owner's copy, in `disks/tapes` and `documents/reference`, and in older commits.
+- **Layout** : `source/lynx` is the application, and `disks/` the PC's storage. The compliance checks are in `source/tests/compliance`.
+- **The shared parts** (common, display, USB, HID, keyboard, sound, storage, ROMs, network, the build and the runtime) are the X16's.
+- **The Z80 is the Aquarius+'s**, which is faster. It was given two things for the Lynx : a wait on each opcode, and the ROM traps.
+- **The menu** is on Print Screen as well as F12, and looks like the others'. F7's list of tapes is in it, as "Load and run a tape".
+- **The debugger** is on Scroll Lock, which was F10. Ctrl-F12 is turbo, and Ctrl-Escape starts the Lynx again.
+- **Options** : `-speed`, `-frames`, `-screenshot`, `-dump` and `-wav` are new. `-speed 0` was `-fast`. `-set1` is still there, and the same as `-48k`.
+- **The settings file** has a new form, and on the board is in `/lynx`, so they need choosing again.
+- **`control.py`** : `load` (was `tape`), `tape` (was `insert`), `machine` (was `model`), `port` (was `in` and `out`) and `memory` (was `peek -p`). `key` takes names. New ones are `roms`, `menu`, `joy`, `run`, `speed`, `bench` and `cores`.
+- **Speed** : it can run at up to 16 times. A frame that is late is run but not drawn.

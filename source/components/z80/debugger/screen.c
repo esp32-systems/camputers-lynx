@@ -17,16 +17,15 @@
 //                                      I, R and IM
 //          Rows 0-7, columns 35-37     Flags S Z Y H X P N C, one a line
 //          Rows 9-11, columns 34-39    Interrupts (IFF1, halted), the breakpoint
-//          Rows 13-15                  The machine's lines (the Enterprise : the pages'
-//                                      segments, cycles)
+//          Rows 13-15                  The machine's lines (the banks, the video's
+//                                      control, the line), cycles
+//          Row 16                      The page the memory is, if it isn't what the Z80 sees
 //          Rows 17-24                  Memory from the data address
 //
-//      The disassembly is in lower case. platform.c puts a solid blue bar above and below.
-//
 
+#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
-#include <ctype.h>
 #include "common_module.h"
 #include "z80_module.h"
 #include "z80_debugger.h"
@@ -41,7 +40,7 @@ DBGCELL dbgGrid[GRID_HEIGHT][GRID_WIDTH];
 uint8_t dbgRowShift[GRID_HEIGHT];
 static DBGCELL work[GRID_HEIGHT][GRID_WIDTH];
 static uint8_t workShift[GRID_HEIGHT];
-const uint16_t dbgColours[DBG_COLOURS] = { 0x004,0x0F0,0x0FF,0xFF0,0xF00,0x00F };
+const uint16_t dbgColours[5] = { 0x004,0x0F0,0x0FF,0xFF0,0xF00 };
 
 static __attribute__((noinline)) void _Text(int col,int row,const char *text,int colour,int background) {
     for (col += LEFT_MARGIN;*text != '\0' && col < GRID_WIDTH - LEFT_MARGIN;text++,col++) {
@@ -56,6 +55,18 @@ static void _Hex(int col,int row,uint32_t value,int digits,int colour,int backgr
     char buffer[12];
     snprintf(buffer,sizeof(buffer),"%0*X",digits,(unsigned)value);
     _Text(col,row,buffer,colour,background);
+}
+
+/**
+ * @brief      Make an instruction lower case, but not its hexadecimal numbers.
+ */
+static void _LowerCase(char *s) {
+    bool isNumber = false;
+    for (;*s != '\0';s++) {
+        if (*s == '$') isNumber = true;
+        else if (!isxdigit((uint8_t)*s)) isNumber = false;
+        if (!isNumber) *s = tolower((uint8_t)*s);
+    }
 }
 
 /**
@@ -75,8 +86,8 @@ void DBGDrawScreen(void) {
         bool isPC = (a == z80.pc);
         _Hex(0,row,a,4,isPC ? DBG_HIGHLIGHT : DBG_ADDRESS,(a == dbg.breakpoint) ? DBG_BREAKPOINT : DBG_BACKGROUND);
         int size = Z80Disassemble(a,buffer,dbgPeek);
+        _LowerCase(buffer);
         buffer[17] = '\0';
-        for (char *c = buffer;*c != '\0';c++) *c = tolower((unsigned char)*c);       // In lower case
         _Text(5,row,buffer,isPC ? DBG_HIGHLIGHT : DBG_DATA,DBG_BACKGROUND);
         a += size;
     }
@@ -117,12 +128,16 @@ void DBGDrawScreen(void) {
     _Text(23,15,"CY",DBG_ADDRESS,DBG_BACKGROUND);
     _Hex(27,15,(uint32_t)z80.totalCycles,8,DBG_DATA,DBG_BACKGROUND);
 
+    if (dbg.page >= 0) {                                                            // Which page the memory is
+        snprintf(buffer,sizeof(buffer),"Page %d",dbg.page);
+        _Text(0,CODE_LINES,buffer,DBG_HIGHLIGHT,DBG_BACKGROUND);
+    }
     a = dbg.dataAddress;                                                            // Memory, centred.
     for (int row = CODE_LINES+1;row < CODE_LINES+1+MEMORY_LINES;row++) {
         workShift[row] = (GRID_WIDTH - 2 * LEFT_MARGIN - MEMORY_WIDTH) * CELL_WIDTH / 2;
         _Hex(0,row,a,4,DBG_ADDRESS,DBG_BACKGROUND);
         for (int col = 0;col < 8;col++) {
-            uint8_t c = dbgPeek(a);
+            uint8_t c = DBGReadData(a);
             _Hex(5+col*3,row,c,2,DBG_DATA,DBG_BACKGROUND);
             char ch[2] = { (char)((c >= 0x20 && c < 0x7F) ? c : '.'),'\0' };
             _Text(30+col,row,ch,DBG_DATA,DBG_BACKGROUND);

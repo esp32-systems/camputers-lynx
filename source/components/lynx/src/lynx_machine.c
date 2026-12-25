@@ -30,19 +30,22 @@ uint8_t lynxBank1[0x10000];
 uint8_t lynxBank2[0x4000];
 uint8_t lynxBank3[0x4000];
 uint8_t lynxPort80;
+uint64_t lynxTimeCPU,lynxTimeVideo,lynxTimeOther,lynxTStates;
+LYNXCONFIG lynxConfig = { LYNX_48K,1,true,false,true,"" };
 
 static int model;
 static uint8_t rom[LYNX_ROM_SIZE];                                                  // As it is
 static uint8_t code[LYNX_ROM_SIZE];                                                 // With the traps
 static struct { const uint8_t *data;int size; } roms[3];                            // 48K set 1, set 2, 96K
 static uint8_t bankLatch;                                                           // Port $7F
-static uint8_t dac,dacNext;                                                                 // Port $84, bits 0-5
+static uint8_t dac,dacNext;                                                         // Port $84, bits 0-5
 
 static uint64_t now;                                                                // T-states at the line's start
 static uint64_t eselFrom,eselUntil,dselFrom,dselUntil;                              // The BUSRQ windows (absolute T)
 static int frameT;                                                                  // T-states in the last frame
 static bool starting;                                                               // Flat out until BASIC is ready
 static int startFrames;
+static uint32_t frameCount = 0;
 static bool breakKey;
 static int lineCarry,thirds;                                                        // Into the next line ; a T-state's thirds
 
@@ -110,14 +113,14 @@ static void _Out(uint16_t port,uint8_t d) {
     if ((low & 0xC0) != 0x80) return;
     switch (low & 0x06) {
         case 0x00:                                                                  // Who has the video RAM may change : the
-            if ((d ^ lynxPort80) & (P80_VSEL | P80_ESEL | P80_DSEL)) Z80StopExecution(); // line is worked out again from here.
+            if ((d ^ lynxPort80) & (P80_VSEL | P80_ESEL | P80_DSEL)) z80.stop = true;    // line is worked out again from here.
             lynxPort80 = d;
             if (!(d & P80_ESEL)) eselUntil = 0;                                     // Off : IC5's monostables are reset,
             if (!(d & P80_DSEL)) dselUntil = 0;                                     // so their windows end.
             break;
         case 0x04:
-            if (!(lynxPort80 & P80_CASSETTE)) dacNext = d & 0x3F;                                                     // From when this instruction ends
-            if (dacNext != dac) Z80StopExecution();
+            if (!(lynxPort80 & P80_CASSETTE)) dacNext = d & 0x3F;             // From when this instruction ends
+            if (dacNext != dac) z80.stop = true;
             if (d & 0x80) Z80NMI();                                                 // IC53 (3.4)
             break;
         case 0x06: CRTCWrite(low & 1,d);break;
@@ -127,10 +130,16 @@ static void _Out(uint16_t port,uint8_t d) {
 #define Z80_READ(a)     _Read(a)
 #define Z80_WRITE(a,d)  _Write(a,d)
 #define Z80_FETCH(a)    _Fetch(a)
+#define Z80_M1(a)       _Fetch(a)
 #define Z80_M1WAIT      ((bankLatch & 0x10) ? 0 : 1)                                // IC71 : only with the ROMs read enabled
 #define Z80_TRAP(n)     LYNXTrap(n)
 #define Z80_IN(p)       _In(p)
 #define Z80_OUT(p,d)    _Out(p,d)
+#define Z80_NEXTREG(r,d) { }                                                        // The Z80N's, and what others need
+#define Z80_RETN()      { }
+#define Z80_RETI()      { }
+#define Z80_IM()        { }
+#define Z80_ACKNOWLEDGE() (0xFF)                                                    // Nothing drives the bus
 #include "z80_execute.h"
 
 #ifdef CPU_DEBUGGER
@@ -143,15 +152,13 @@ int Z80Execute(int cycles) { return Z80ExecuteInstructions(cycles); }
 /**
  * @brief      Give the machine a ROM, to use when its model (and set) is started.
  *
- * @param[in]  which    LYNX_48K or LYNX_96K
- * @param[in]  romSet   The 48K's, 1 or 2
+ * @param[in]  machine  Whose it is
  * @param[in]  image    From $0000 ; it is not copied
  * @param[in]  size     16K, or 20K on the 96K (the 4K extension is mirrored)
  */
-void LYNXSetROM(int which,int romSet,const uint8_t *image,int size) {
-    int n = (which == LYNX_96K) ? 2 : (romSet == 2) ? 1 : 0;
-    roms[n].data = image;
-    roms[n].size = (size > LYNX_ROM_SIZE) ? LYNX_ROM_SIZE : size;
+void LYNXSetROM(LYNXMACHINE machine,const uint8_t *image,int size) {
+    roms[machine].data = image;
+    roms[machine].size = (size > LYNX_ROM_SIZE) ? LYNX_ROM_SIZE : size;
 }
 
 void LYNXInitialise(void) {
@@ -159,12 +166,27 @@ void LYNXInitialise(void) {
     LYNXStart();
 }
 
+LYNXMACHINE LYNXGetMachine(void) {
+    return (lynxConfig.model == LYNX_96K) ? LYNX_96K_ONLY : (lynxConfig.romSet == 2) ? LYNX_48K_SET2 : LYNX_48K_SET1;
+}
+
+void LYNXSetMachine(LYNXMACHINE machine) {
+    lynxConfig.model = (machine == LYNX_96K_ONLY) ? LYNX_96K : LYNX_48K;
+    if (machine != LYNX_96K_ONLY) lynxConfig.romSet = (machine == LYNX_48K_SET2) ? 2 : 1;
+    LYNXStart();
+}
+
+const char *LYNXMachineName(LYNXMACHINE machine) {
+    static const char *const names[] = { "48K","48K, ROM set 2","96K" };
+    return names[machine];
+}
+
 /**
  * @brief      Start the model lynxConfig has, as if it was switched on.
  */
 void LYNXStart(void) {
     model = lynxConfig.model;
-    int n = (model == LYNX_96K) ? 2 : (lynxConfig.romSet == 2) ? 1 : 0;
+    const int n = LYNXGetMachine();
     memset(rom,0xFF,sizeof(rom));
     if (roms[n].data != NULL) memcpy(rom,roms[n].data,roms[n].size);
     if (model == LYNX_96K && roms[n].size <= 0x5000) memcpy(rom + 0x5000,rom + 0x4000,0x1000); // A 2732 at $4000 (2.2)
@@ -215,7 +237,10 @@ void LYNXWritePhysical(uint32_t address,uint8_t data) {
     }
 }
 
-bool LYNXIsRunningFast(void) { return lynxConfig.fast || starting; }
+bool LYNXIsRunningFast(void) { return LYNXGetSpeed() == 0 || starting; }
+uint32_t LYNXGetFrameCount(void) { return frameCount; }
+uint8_t LYNXGetBankLatch(void) { return bankLatch; }
+uint8_t LYNXGetVideoLatch(void) { return lynxPort80; }
 int LYNXFrameMicroseconds(void) { return frameT / (LYNX_CLOCK / 1000000); }
 
 /**
@@ -274,8 +299,11 @@ static bool _RunLine(void) {
         }
         bool inDisplay = t < displayT;
         bool vsel = (lynxPort80 & P80_VSEL) != 0;
+        const uint64_t before = COMClockMicroseconds();
         int ran = Z80Execute(next - t);                                             // (stops when port $80 changes)
+        lynxTimeCPU += COMClockMicroseconds() - before;
         if (ran <= 0) ran = 1;
+        lynxTStates += ran;
         LYNXSoundRun(ran,dac);
         dac = dacNext;
         if (inDisplay && vsel) {                                                    // The CPU had the RAM : those cells blank
@@ -287,19 +315,20 @@ static bool _RunLine(void) {
     if (irqOff >= 0) Z80SetIRQ(breakKey);
     lineCarry = t - lineT;
     now += lineT;
+    const uint64_t before = COMClockMicroseconds();
     VIDDrawLine(&line,blanked);
+    lynxTimeVideo += COMClockMicroseconds() - before;
     return line.frameEnd;
 }
 
 /**
- * @brief      Run a frame, then read the keyboard. Flat out, only a picture every 50th of a
- *             second is drawn.
+ * @brief      Run a frame, then read the keyboard.
+ *
+ * @param[in]  draw  false : run it, but don't draw it
  */
-void LYNXRunFrame(void) {
-    static uint32_t lastDrawn = 0;
-    bool draw = !LYNXIsRunningFast() || COMClock() - lastDrawn >= 20;
-    if (draw) lastDrawn = COMClock();
-    uint64_t start = now;
+void LYNXRunFrame(bool draw) {
+    const uint64_t start = now,startUs = COMClockMicroseconds(),counted = lynxTimeCPU + lynxTimeVideo;
+    frameCount++;
     VIDStartFrame(draw);
     for (int n = 0;n < 1024 && !_RunLine();n++) {}                                  // (a frame, however the 6845 is set)
     frameT = now - start;
@@ -308,6 +337,7 @@ void LYNXRunFrame(void) {
     breakKey = KBDIsUSBKeyDown(KEY_PAUSE);Z80SetIRQ(breakKey);                     // BREAK is a switch on /INT
     LYNXJoystickUpdate();
     if (starting && (LYNXIsReady() || ++startFrames > 500)) starting = false;       // (A ROM that isn't BASIC never is.)
+    lynxTimeOther += COMClockMicroseconds() - startUs - (lynxTimeCPU + lynxTimeVideo - counted);
 }
 
 /**

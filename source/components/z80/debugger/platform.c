@@ -27,23 +27,23 @@
 #define SCALE           (3)
 #define AREA_WIDTH      (GRID_WIDTH * CELL_WIDTH * SCALE)                           // The grid, on the display.
 #define AREA_HEIGHT     (GRID_HEIGHT * CELL_HEIGHT * SCALE)
-#define BAR_HEIGHT      (CELL_HEIGHT * SCALE)                                       // A solid bar above and below it
-#define WHOLE_HEIGHT    (AREA_HEIGHT + 2 * BAR_HEIGHT)                              // The grid and its bars,
-#define X_ORIGIN        ((DSP_WIDTH - AREA_WIDTH) / 2)                              // centred on the display.
-#define TOP             ((DSP_HEIGHT - WHOLE_HEIGHT) / 2)
-#define Y_ORIGIN        (TOP + BAR_HEIGHT)
+#define X_ORIGIN        ((DSP_WIDTH - AREA_WIDTH) / 2)
+#define Y_ORIGIN        ((DSP_HEIGHT - AREA_HEIGHT) / 2)
+#define MARGIN          (CELL_HEIGHT * SCALE)                                       // An empty line above it, and one below
+#define BOX_TOP         (Y_ORIGIN - MARGIN)                                         // All that is drawn on
+#define BOX_HEIGHT      (AREA_HEIGHT + MARGIN * 2)
 
 static bool onDisplay = false;                                                      // The grid is drawn on the display.
 static uint8_t *saved = NULL;                                                       // What was under it.
 static DBGCELL painted[GRID_HEIGHT][GRID_WIDTH];                                    // What is drawn there.
 static uint8_t paintedShift[GRID_HEIGHT];
-static uint8_t colourBytes[DBG_COLOURS][3];                                                   // Colours, as the frame buffer's bytes.
+static uint8_t colourBytes[5][3];                                                   // Colours, as the frame buffer's bytes.
 
 /**
  * @brief      Set up the colours.
  */
 void DBGPlatformStart(void) {
-    for (int i = 0;i < DBG_COLOURS;i++) {                                           // 0xRGB -> blue, green, red bytes.
+    for (int i = 0;i < 5;i++) {                                                     // 0xRGB -> blue, green, red bytes.
         int c = dbgColours[i];
         colourBytes[i][0] = (c & 15) * 17;
         colourBytes[i][1] = ((c >> 4) & 15) * 17;
@@ -101,10 +101,10 @@ static void DrawRow(uint8_t *fb,int row) {
  * @param[in]  save  true to save it, false to put it back.
  */
 static void SaveRestore(uint8_t *fb,bool save) {
-    if (saved == NULL) saved = malloc(AREA_WIDTH * WHOLE_HEIGHT * DSP_BYTES_PER_PIXEL);
+    if (saved == NULL) saved = malloc(AREA_WIDTH * BOX_HEIGHT * DSP_BYTES_PER_PIXEL);
     if (saved == NULL) return;
-    for (int y = 0;y < WHOLE_HEIGHT;y++) {
-        uint8_t *screen = fb + (TOP + y) * DSP_STRIDE + X_ORIGIN * DSP_BYTES_PER_PIXEL;
+    for (int y = 0;y < BOX_HEIGHT;y++) {
+        uint8_t *screen = fb + (BOX_TOP + y) * DSP_STRIDE + X_ORIGIN * DSP_BYTES_PER_PIXEL;
         uint8_t *copy = saved + y * AREA_WIDTH * DSP_BYTES_PER_PIXEL;
         if (save) memcpy(copy,screen,AREA_WIDTH * DSP_BYTES_PER_PIXEL);
         else memcpy(screen,copy,AREA_WIDTH * DSP_BYTES_PER_PIXEL);
@@ -121,18 +121,17 @@ void DBGPlatformShow(void) {
     if (!dbg.showing) {                                                             // Gone : what was there, back.
         if (onDisplay) {
             SaveRestore(fb,false);
-            DSPFlush(TOP,WHOLE_HEIGHT);
+            DSPFlush(BOX_TOP,BOX_HEIGHT);
             onDisplay = false;
         }
         return;
     }
     bool all = !onDisplay;
-    if (all) {                                                                      // Newly shown : keep what is under it,
-        SaveRestore(fb,true);                                                       // and draw the bars.
-        Fill(fb,X_ORIGIN,TOP,AREA_WIDTH,BAR_HEIGHT,DBG_BAR);
-        Fill(fb,X_ORIGIN,Y_ORIGIN + AREA_HEIGHT,AREA_WIDTH,BAR_HEIGHT,DBG_BAR);
-        DSPFlush(TOP,BAR_HEIGHT);
-        DSPFlush(Y_ORIGIN + AREA_HEIGHT,BAR_HEIGHT);
+    if (all) {                                                                      // Newly shown : keep what is under it.
+        SaveRestore(fb,true);
+        Fill(fb,X_ORIGIN,BOX_TOP,AREA_WIDTH,MARGIN,DBG_BACKGROUND);
+        Fill(fb,X_ORIGIN,Y_ORIGIN + AREA_HEIGHT,AREA_WIDTH,MARGIN,DBG_BACKGROUND);
+        DSPFlush(BOX_TOP,BOX_HEIGHT);
         onDisplay = true;
     }
     int first = -1,last = -1;

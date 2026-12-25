@@ -11,9 +11,9 @@
 //
 //      Compiled when CPU_DEBUGGER is defined. The machine's Z80Execute() calls
 //      DBGExecute(), which runs Z80ExecuteInstructions() at full speed, with the
-//      breakpoints in z80.breakAddress[] : the Z80 stops before running one. F10 stops it
-//      and shows the debugger's screen ; the runtime's -debug option starts it stopped.
-//      See documents/library/z80.md.
+//      breakpoints in z80.breakAddress[] : the Z80 stops before running one. Scroll Lock
+//      stops it and shows the debugger's screen ; the runtime's -debug option starts it stopped.
+//      See documents/components/z80.md.
 //
 //      The screen is drawn in the middle of the display's frame buffer, over what is there,
 //      which is put back when it goes. While it shows, the machine should not draw
@@ -28,6 +28,8 @@
 typedef void (*DBGINFOFUNCTION)(int line,char *buffer);                             // A line of the machine's own
 
 void DBGSetMachine(uint8_t (*peek)(uint16_t address),DBGINFOFUNCTION info,void (*reset)(void));
+void DBGSetPages(uint8_t (*read)(int page,uint16_t offset),int pages,int first);     // Memory the Z80 may not see (F3)
+void DBGSetIdle(void (*function)(void));                                            // Called all the time while stopped
 void DBGStartStopped(void);                                                         // Start in the debugger (-debug)
 int DBGExecute(int cycles);                                                         // Z80Execute(), under the debugger
 bool DBGIsShowing(void);                                                            // The debugger's screen is on the display.

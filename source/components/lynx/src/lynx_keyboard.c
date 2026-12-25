@@ -33,12 +33,20 @@ static const KEYMAP keys[] = {
 
 static uint8_t matrix[16] = { [0 ... 15] = 0xFF };
 
+static bool waitForUp = false;
+
+void LYNXKeyboardWait(void) { waitForUp = true; }
+
 /**
  * @brief      Read the keyboard into the matrix (once a frame).
  */
 void LYNXKeyboardUpdate(void) {
     memset(matrix,0xFF,sizeof(matrix));
-    for (unsigned i = 0;i < sizeof(keys) / sizeof(keys[0]);i++) {
+    if (waitForUp) {                                                                // The menu's keys are still down.
+        waitForUp = false;
+        for (int u = 4;u < 256;u++) waitForUp |= KBDIsUSBKeyDown(u);
+    }
+    for (unsigned i = 0;i < sizeof(keys) / sizeof(keys[0]) && !waitForUp;i++) {
         if (KBDIsUSBKeyDown(keys[i].usb)) matrix[keys[i].row] &= ~(1 << keys[i].bit);
     }
     if (lynxConfig.padKeys) LYNXJoystickKeys(matrix);

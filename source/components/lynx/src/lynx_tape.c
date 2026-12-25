@@ -141,6 +141,19 @@ void LYNXTapeEject(void) {
 }
 
 /**
+ * @brief      Put a tape in, start the Lynx as the model it needs, and load its first program.
+ *
+ * @param[in]  run  And run it
+ */
+bool LYNXTapeStart(const char *name,bool run) {
+    if (!LYNXTapeInsert(name)) return false;
+    if (LYNXTapeNeeds96K()) lynxConfig.model = LYNX_96K;
+    LYNXStart();
+    LYNXTapeAutoLoad(run);
+    return true;
+}
+
+/**
  * @return     true if the tape is for the 96K : by its name, or what it loads.
  */
 bool LYNXTapeNeeds96K(void) {

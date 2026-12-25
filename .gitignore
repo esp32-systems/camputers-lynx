@@ -44,6 +44,10 @@ __pycache__/
 .DS_Store
 Thumbs.db
 #
-#       The ROM images as C, made from roms/ by bin2c.py when an application is built.
+#       The ROMs, and others' documents, are not free to publish (documents/roms.md, sources.md).
 #
-source/apps/*/rom*.c
+documents/reference/
+#
+#       The PC version's SD card, with the tapes.
+#
+disks/
