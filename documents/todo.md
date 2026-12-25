@@ -15,7 +15,3 @@ Outstanding work only. **When something is done, take it out of here**, and tick
 
 - Disks for the 96K (`development/plans.md`, step 11).
 - Try `wav2tap.py` on a real recording.
-
-## For the owner
-
-- **The history has the ROMs, tapes and manuals in it, and is on Codeberg.** Taking them out means rewriting it, and pushing by force.
