@@ -4,10 +4,6 @@ Outstanding work only. **When something is done, take it out of here**, and tick
 
 ## On the board
 
-**Only when the owner says that it can be used.**
-
-- Upload this version. The shared parts are now the X16's, and the Z80 the Aquarius+'s, and have only been compiled for this one.
-- Measure it, with `control.py bench` and `cores`. The one before was 28% busy.
 - Run `source/tests/compliance/compliance.py`.
 - Listen to the sound, and try gamepads. Neither has ever been done.
 
