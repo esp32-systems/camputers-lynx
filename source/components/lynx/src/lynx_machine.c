@@ -47,6 +47,7 @@ static bool starting;                                                           
 static int startFrames;
 static uint32_t frameCount = 0;
 static bool breakKey;
+static const uint8_t *dosROM;                                                       // The 96K's, at $E000, or NULL
 static int lineCarry,thirds;                                                        // Into the next line ; a T-state's thirds
 
 #define ESEL_WINDOW     (60)                                                        // 6K8 x 2n2, about 15us
@@ -67,6 +68,7 @@ static inline uint8_t *_Bank1(uint16_t a) {
 static uint8_t _Read(uint16_t a) {
     if (!(bankLatch & 0x10) && a < LYNX_ROM_SIZE) return rom[a];                    // RDEN0, active low. (The third socket,
                                                                                     // $4000, is $FF on the 48K : not RAM)
+    if (a >= 0xE000 && dosROM != NULL && !(bankLatch & 0x10)) return dosROM[a - 0xE000];
     if (!(bankLatch & 0x20)) return *_Bank1(a);                                     // RDEN1, active low
     if ((bankLatch & 0x40) && (lynxPort80 & P80_VSEL)) {                            // RDEN2 : only with VSEL
         if (!(lynxPort80 & P80_BANK2OFF)) return lynxBank2[_Half(a)];
@@ -95,6 +97,7 @@ static void _Write(uint16_t a,uint8_t d) {
  */
 static uint8_t _In(uint16_t port) {
     uint8_t low = port & 0xFF;
+    if (low >= 0x50 && low < 0x58 && model == LYNX_96K) return DSKRead(low);        // The disk pack (3.6)
     if ((low & 0x7E) == 0x7A) return LYNXJoystickRead(low & 1);                     // The Joystick Interface (3.5)
     if ((low & 0xC0) != 0x80) return 0xFF;                                          // IC47 : A7 = 1, A6 = 0
     switch (low & 0x06) {
@@ -110,6 +113,7 @@ static uint8_t _In(uint16_t port) {
 static void _Out(uint16_t port,uint8_t d) {
     uint8_t low = port & 0xFF;
     if ((low & 0x7F) == 0x7F) { bankLatch = d;return; }
+    if (low >= 0x54 && low <= 0x58 && model == LYNX_96K) { DSKWrite(low,d);dosROM = DSKGetROM();return; }
     if ((low & 0xC0) != 0x80) return;
     switch (low & 0x06) {
         case 0x00:                                                                  // Who has the video RAM may change : the
@@ -203,6 +207,7 @@ void LYNXReset(void) {
     lynxPort80 = 0x00;
     dac = dacNext = 0;
     CRTCReset();
+    DSKReset();dosROM = (model == LYNX_96K) ? DSKGetROM() : NULL;
     Z80Reset();
     LYNXTrapsReset();
     eselFrom = eselUntil = dselFrom = dselUntil = 0;
@@ -333,6 +338,7 @@ void LYNXRunFrame(bool draw) {
     for (int n = 0;n < 1024 && !_RunLine();n++) {}                                  // (a frame, however the 6845 is set)
     frameT = now - start;
     LYNXTrapsFrame();
+    DSKUpdate();
     LYNXKeyboardUpdate();
     breakKey = KBDIsUSBKeyDown(KEY_PAUSE);Z80SetIRQ(breakKey);                     // BREAK is a switch on /INT
     LYNXJoystickUpdate();

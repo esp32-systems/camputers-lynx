@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 26th December 2026 : version 1.2
+
+- **The 96K has its disks** : Lynx DOS, two drives, and `.ldf` files of 200K and 800K. They are chosen in the menu, with `-disk`, or `control.py disk`. "New disk, in B" makes one. It needs `lynxdos.rom` (`../roms.md`).
+- **Typing waits for the disk.** What was typed while a disk was being formatted would have been lost.
+- **`source/tests/disk/disk.py`** formats, saves and loads on both sizes of disk.
+
 ## 26th December 2026 : version 1.1
 
 - **The board's green LED flashes while something loads.**

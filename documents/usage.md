@@ -23,6 +23,7 @@ Options go after `ARGS=`, in quotes : `make -C source/lynx run ARGS="-96k"`.
 | --- | --- |
 | `-48k`, `-set2`, `-96k` | Which Lynx : a 48K, a 48K with ROM set 2, or a 96K. Without one, the last that the menu chose, and at first a 48K |
 | `-load <file>` | Put a tape in, and load its first program. If it needs a 96K, that is used |
+| `-disk <file>`, `-disk1 <file>` | Put an `.ldf` disk in the 96K's drive A, or B |
 | `-run` | And run it. A program that starts itself does anyway |
 | `-speed <n>` | Run at n times the speed, 1 to 16. 0 or `max` is as fast as it will go |
 | `-type <text>` | Type this, when BASIC is ready. `\n` is RETURN |
@@ -69,13 +70,28 @@ Print Screen opens it over the display, and the Lynx stops until it is closed. U
 | Reset, clearing the memory | As if it had been turned off and on |
 | Load and run the tape | The tape that is in, or if there is none it asks for a `.tap` file. The Lynx starts again, as a 96K if it needs one, and its first program is loaded and run |
 | Tape | Only put one in, or take it out |
+| 96K's disk A, disk B | Put an `.ldf` disk in, or take it out |
+| New disk, in B | Makes an empty 200K one, `new.ldf`, in the directory last looked in. `EXT FORMAT "B:"` makes it ready |
 | Machine | 48K, 48K with ROM set 2, or 96K. It starts again |
 | Joystick interface | Fitted, or not |
 | Gamepad as keys | Gamepad 1 presses the cursor keys and space |
 | Blanking | The parts of the picture that are blanked, while a program has the video RAM : grey, so they can be seen, or black, as on a Lynx |
 | Speed | Normal, 2, 4 or 8 times, or Turbo |
 
-The settings, and which tape is in, are kept in `lynx.cfg` (on the SD card, in `/lynx`).
+The settings, and which tape and disks are in, are kept in `lynx.cfg` (on the SD card, in `/lynx`).
+
+## Disks
+
+They are for the 96K, and need its DOS ROM (`roms.md`). `.ldf` files are 200K (40 tracks, one side) or 800K (80 tracks, two sides). What is written goes to the file about a second later.
+
+`XROM` starts Lynx DOS. It takes some of BASIC's memory, so it isn't started for you. Then :
+
+| Command | |
+| --- | --- |
+| `EXT DIR` | What is on the disk. `EXT DIR "B:"` is the other drive |
+| `EXT LOAD "NAME"`, `EXT SAVE "NAME"` | A BASIC program. `"B:NAME"` is on the other drive |
+| `EXT MLOAD "NAME"` | Machine code. `EXT INFO "NAME"` says where it starts (Exec), for `CALL` |
+| `EXT FORMAT` | Clear the disk, and make it ready |
 
 ## Tapes
 
@@ -109,6 +125,7 @@ Scroll Lock stops the Z80 and shows the debugger : the code around PC, the regis
 | `ls`, `get`, `put`, `rm`, `mv`, `mkdir` | Files on the SD card |
 | `roms` | Put the ROMs on the SD card |
 | `load <file>`, `tape [file]`, `in` | Load and run a tape, only put one in, and show which is in |
+| `disk <0 \| 1> [file \| -]` | Show what is in a drive, change it, or take it out |
 | `machine [48k\|48k2\|96k]` | Show the machine, or change it |
 | `type <text>`, `ready`, `screen` | Type, wait for BASIC, and read the screen |
 | `key <keys>`, `joy <player> <buttons>` | Press keys, or hold a joystick |

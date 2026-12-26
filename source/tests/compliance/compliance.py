@@ -133,7 +133,7 @@ def Ports(x):
     Check("no disk ports",[x.In(p) for p in range(0x50,0x54)],[0xFF] * 4)
     for usb,value in ((0x60,0xFE),(0x5A,0xFD),(0x5C,0xFB),(0x5E,0xF7),(0x62,0xDF)):
         x.Key(usb);x.Do("RESUME");time.sleep(0.06);x.Do("PAUSE")
-        Check("the keypad as the left joystick",(x.In(0x7A),x.In(0x7B)),(value,0xFF))
+        Check("the keypad as both joysticks",(x.In(0x7A),x.In(0x7B)),(value,value))
         x.Key()
     x.Do("RESUME");time.sleep(0.06);x.Do("PAUSE")
 

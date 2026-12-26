@@ -14,7 +14,7 @@
 #include "common_module.h"
 
 #define MEN_COLUMNS     (40)
-#define MEN_ROWS        (20)
+#define MEN_ROWS        (22)
 
 void MENOpen(void);
 void MENClose(void);

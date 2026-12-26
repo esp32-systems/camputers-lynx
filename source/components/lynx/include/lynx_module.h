@@ -79,6 +79,19 @@ bool LYNXTapeCommand(char *buffer,int size,bool run);                           
 
 void LYNXTapeAutoLoad(bool run);                                                    // Type that, when BASIC is ready
 
+//
+//      The 96K's disks (lynx_disk.c) : 200K or 800K .ldf files. They need the DOS ROM, at $E000 until it is told to go.
+//
+#define LYNX_DRIVES     (2)
+#define LYNX_DOS_SIZE   (0x2000)
+void LYNXSetDOS(const uint8_t *rom);                                                // NULL : there isn't one
+bool LYNXHasDOS(void);
+bool LYNXDiskInsert(int drive,const char *name);                                    // NULL takes it out ; false if it can't be used
+bool LYNXDiskCreate(const char *name);                                              // An empty one, for EXT FORMAT
+const char *LYNXDiskName(int drive);                                                // "" for none
+bool LYNXDiskIsBusy(void);
+void LYNXDiskSave(void);                                                            // What has been written, now
+
 void LYNXSoundInitialise(void);
 void LYNXSoundClear(void);                                                          // Drop what hasn't been played
 bool LYNXRecordSound(const char *name);                                             // To a .wav (the PC)

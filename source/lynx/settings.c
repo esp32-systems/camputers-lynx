@@ -68,6 +68,7 @@ void SETLoad(void) {
     data[size < 0 ? 0 : size] = '\0';
     for (char *line = strtok(data,"\r\n");line != NULL;line = strtok(NULL,"\r\n")) {
         if (strncmp(line,"tape ",5) == 0) { LYNXTapeInsert(line + 5);continue; }   // The one that was in
+        if (strncmp(line,"disk",4) == 0 && line[4] >= '0' && line[4] < '0' + LYNX_DRIVES && line[5] == ' ') { LYNXDiskInsert(line[4] - '0',line + 6);continue; }
         if (sscanf(line,"%15s %d",name,&value) != 2) continue;
         for (int i = 0;i < SETTINGS;i++) {
             if (strcmp(name,settings[i].name) == 0 && value >= settings[i].low && value <= settings[i].high) settings[i].set(value);
@@ -85,6 +86,9 @@ bool SETSave(void) {
     int size = 0;
     for (int i = 0;i < SETTINGS;i++) size += snprintf(data + size,sizeof(data) - size,"%s %d\n",settings[i].name,settings[i].get());
     if (lynxConfig.tape[0] != '\0') size += snprintf(data + size,sizeof(data) - size,"tape %s\n",lynxConfig.tape);
+    for (int i = 0;i < LYNX_DRIVES;i++) {
+        if (LYNXDiskName(i)[0] != '\0') size += snprintf(data + size,sizeof(data) - size,"disk%d %s\n",i,LYNXDiskName(i));
+    }
     #ifndef RUNTIME
     if (STGIsAvailable()) FSCreateDirectory("/lynx");
     #endif

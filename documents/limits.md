@@ -4,7 +4,6 @@ What isn't emulated, or isn't exactly.
 
 ## Not done
 
-- **Disks.** The 96K's disk system is planned (`development/plans.md`, step 11).
 - **The 128K Lynx.** It is a different machine.
 - **The serial and parallel printers, and the light pen.** Port $84 reads as $FF, so a program that prints doesn't wait.
 - **The speaker switch** (port $80, bit 0).
@@ -13,6 +12,12 @@ What isn't emulated, or isn't exactly.
 
 - **They load at once.** The ROM's tape routines are done by the emulator, so there is no sound, and a program that times the tape itself won't work. Those that read bits through the ROM do (the Level 9 adventures).
 - **A real cassette can't be used**, but a recording can be converted (`usage.md`).
+
+## Disks
+
+- **Only on the 96K.** The CP/M disks start, but they are for the 128K Lynx, so they don't run.
+- **A drive is the kind its disk is** : one side and 40 tracks for a 200K file, two and 80 for 800K. Real 800K drives could read 200K disks with a program.
+- **Copy protection isn't kept**, as an `.ldf` file is only the sectors.
 
 ## The machine
 

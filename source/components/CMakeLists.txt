@@ -15,7 +15,7 @@
 #
 # *******************************************************************************************
 
-set(LIBRARY_PARTS common display usb hid keyboard sound storage roms z80 lynx network control)
+set(LIBRARY_PARTS common display usb hid keyboard sound storage roms z80 wd1793 lynx network control)
 
 set(LIBRARY_SOURCES "")
 set(LIBRARY_INCLUDES include)

@@ -3,6 +3,7 @@
 | Test | |
 | --- | --- |
 | `source/tests/compliance/compliance.py` | 70 checks against `hardware.md` : the banks, ports, keyboard, joysticks, timing, interrupts, BREAK, the picture, and BASIC on both models. 25 seconds |
+| `source/tests/disk/disk.py <ROMs>` | Lynx DOS formats, saves to and loads from its own disks, of both sizes, on the PC. 7 checks |
 | `source/tests/video/vsel.tap` | Fills the screen in a new colour each pass, and SPACE changes how. `vselbasic.tap` is the same from BASIC, and `vselflash.tap` only switches VSEL. Their sources are beside them |
 
 ```

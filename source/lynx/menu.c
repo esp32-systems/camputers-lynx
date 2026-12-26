@@ -157,6 +157,9 @@ static bool _Insert(const char *name) {
     return true;
 }
 
+static bool _Disk0(const char *name) { return LYNXDiskInsert(0,name); }
+static bool _Disk1(const char *name) { return LYNXDiskInsert(1,name); }
+
 static const struct {
     const char *title;
     const char *extensions;                                                         // Those listed
@@ -164,13 +167,32 @@ static const struct {
     bool (*insert)(const char *name);
 } kinds[] = {
     { "Load and run",".tap.",NULL,_Load },
-    { "Tape",".tap.","(none)",_Insert }
+    { "Tape",".tap.","(none)",_Insert },
+    { "Disk A",".ldf.","(none)",_Disk0 },
+    { "Disk B",".ldf.","(none)",_Disk1 }
 };
 static int kind = 0;                                                                // The one being chosen
 static int specials = 0;                                                            // How many of the list aren't files
 
 static void _Browse(int k);
 static void _BrowseTape(void) { _Browse(1); }
+static void _BrowseDisk0(void) { _Browse(2); }
+static void _BrowseDisk1(void) { _Browse(3); }
+
+/**
+ * @brief      An empty disk in drive B, in the directory last looked in : new.ldf, or the first of new2.ldf... that isn't there.
+ */
+static void _NewDisk(void) {
+    char name[FS_MAXFILENAMESIZE+1];
+    FSOBJECTINFO info;
+    int n = 1;
+    do {
+        snprintf(name,sizeof(name),(n == 1) ? "%s/new.ldf" : "%s/new%d.ldf",strcmp(directory,"/") == 0 ? "" : directory,n);
+    } while (FSStatus(name,&info) == 0 && ++n < 1000);
+    if (!LYNXDiskCreate(name) || !LYNXDiskInsert(1,name)) { _Say("It can't be made");return; }
+    settingsChanged = true;
+    _Say("%s is in drive B",name);
+}
 
 static void _LoadTape(void) {                                                       // The one that is in, or if there is none choose it
     char name[FS_MAXFILENAMESIZE+1];
@@ -181,12 +203,22 @@ static void _LoadTape(void) {                                                   
 }
 static void _TapeName(char *buffer,int size) { snprintf(buffer,size,"%s",_Leaf(lynxConfig.tape[0] == '\0' ? NULL : lynxConfig.tape)); }
 
+static void _DiskName(int drive,char *buffer,int size) {
+    if (!LYNXHasDOS()) snprintf(buffer,size,"No lynxdos.rom");
+    else snprintf(buffer,size,"%s",_Leaf(LYNXDiskName(drive)[0] == '\0' ? NULL : LYNXDiskName(drive)));
+}
+static void _DiskName0(char *buffer,int size) { _DiskName(0,buffer,size); }
+static void _DiskName1(char *buffer,int size) { _DiskName(1,buffer,size); }
+
 static const ITEM items[] = {
     { "Reset",NULL,NULL,_Reset },
     { "Reset, clearing the memory",NULL,NULL,_ColdReset },
     { NULL,NULL,NULL,NULL },
     { "Tape",_TapeName,NULL,_BrowseTape },
     { "Load and run the tape",NULL,NULL,_LoadTape },
+    { "96K's disk A",_DiskName0,NULL,_BrowseDisk0 },
+    { "96K's disk B",_DiskName1,NULL,_BrowseDisk1 },
+    { "New disk, in B",NULL,NULL,_NewDisk },
     { NULL,NULL,NULL,NULL },
     { "Machine",_Machine,_ChangeMachine,NULL },
     { "Joystick interface",_Joysticks,_ChangeJoysticks,NULL },

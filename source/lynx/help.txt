@@ -1,6 +1,7 @@
   -48k, -set2, -96k   which Lynx : a 48K, one with ROM set 2, or a 96K (the last one the menu
                       chose ; at first a 48K)
   -load <file>        put a .tap in, and load its first program (as a 96K, if it needs one)
+  -disk, -disk1 <file>  put an .ldf in the 96K's first or second drive (XROM starts its DOS)
   -run                and run it (a program that starts itself does anyway)
   -speed <n>          run at n times the speed (1-16) ; 0, or max, is flat out
   -type <text>        type it when BASIC is ready : \n is RETURN

@@ -69,7 +69,7 @@ source/components/
                       lynx_screen.c     the screen as text (control.py screen)
                       lynx_config.c     what is chosen, kept in lynx.cfg
                       lynx_menu.c       the menu (F12) and the tape list (F7)
-                      lynx_disk.c       the 96K's disk controller and drives, .LDF images (step 11, to write)
+                      lynx_disk.c       the 96K's disk controller and drives, .LDF images (step 11)
 source/apps/lynx/   The emulator
 source/scripts/     control.py, compliance.py, bin2c.py, z80gen.py, maketap.py, netlist.py,
                     typeset.py, textpdf.py, sch2pdf.py ; wav2tap.py, tap2wav.py (to write)
@@ -150,7 +150,7 @@ Each step ends with something that can be seen and checked, and goes in as its o
 
 The working rules are c65-emulator's : the file header style, the commit message style, documents updated when what the user sees changes, each step its own pull request.
 
-**The 96K throughout** : every step is written for both models, so the 96K (step 10) came with steps 3 to 9 ; only its disks (step 11) are left.
+**The 96K throughout** : every step is written for both models, so the 96K (step 10) came with steps 3 to 9 ; and its disks (step 11) were last.
 
 The steps done have their names in bold italic.
 

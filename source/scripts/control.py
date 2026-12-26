@@ -363,6 +363,7 @@ def Main():
 
   load <file> [norun]           put a tape in, start the Lynx it needs, load it and run it
   tape [file]                   only put it in ; with no file, take it out
+  disk <0 | 1> [file | -]       what is in a drive of the 96K's, or change it (- takes it out)
   in                            show which is in
   machine [48k|48k2|96k]        show the machine, or change it (48k2 has ROM set 2)
   roms [local dir]              put the ROMs in /roms/lynx (from build/roms/lynx)
@@ -454,6 +455,9 @@ def Run(link,storage,words,args):
     elif command == "tape":
         Need(words,0,1,"tape [file]")
         link.Command("PUT",*([Name(words[0])] if words else []))
+    elif command == "disk":
+        Need(words,1,2,"disk <0 | 1> [file | -]")
+        print(bytes.fromhex(link.Command("DISK",words[0],*[w if w == "-" else Name(w) for w in words[1:]])).decode("latin-1") or "No disk")
     elif command == "in":
         print(bytes.fromhex(link.Command("IN")).decode("latin-1") or "No tape")
     elif command == "machine":

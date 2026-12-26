@@ -33,6 +33,7 @@ static ROMFILE romFiles[LYNX_MACHINES + 1] = {                                  
 };
 
 static const char *tapeOption = NULL,*typeOption = NULL,*screenshot = NULL,*dumpFile = NULL;
+static const char *diskOption[LYNX_DRIVES] = { NULL };
 static int framesOption = 0,speedOption = -1;
 static bool runOption = false;
 #ifdef RUNTIME
@@ -54,6 +55,8 @@ static void _Options(void) {
         if (strcmp(option,"-run") == 0) runOption = true;
         if (value == NULL) continue;
         if (strcmp(option,"-load") == 0) tapeOption = value;
+        if (strcmp(option,"-disk") == 0 || strcmp(option,"-disk0") == 0) diskOption[0] = value;
+        if (strcmp(option,"-disk1") == 0) diskOption[1] = value;
         if (strcmp(option,"-type") == 0) typeOption = value;
         if (strcmp(option,"-speed") == 0) speedOption = (strcasecmp(value,"max") == 0) ? 0 : atoi(value);
         if (strcmp(option,"-frames") == 0) framesOption = atoi(value);
@@ -138,6 +141,20 @@ static bool _LoadROMs(void) {
 }
 
 /**
+ * @brief      The 96K's DOS, if it is there : /roms/lynx/lynxdos.rom. Without it there are no disks.
+ */
+static void _LoadDOS(void) {
+    static uint8_t dos[LYNX_DOS_SIZE];
+    int32_t h = STGIsAvailable() ? FSOpenMode("/roms/lynx/lynxdos.rom",FSMODE_READ) : -1;
+    #ifdef RUNTIME
+    if (h < 0) h = FSOpenMode("/build/roms/lynx/lynxdos.rom",FSMODE_READ);
+    #endif
+    if (h < 0) return;
+    if (FSRead(h,dos,LYNX_DOS_SIZE) == LYNX_DOS_SIZE) LYNXSetDOS(dos);
+    FSClose(h);
+}
+
+/**
  * @brief      Run the Lynx.
  *
  * @return     Never returns on the board.
@@ -151,6 +168,7 @@ int MAINPROGRAM(void) {
     static const CTLMENU menu = { MEN_ROWS,MEN_COLUMNS,MENIsOpen,MENGetSelected,MENGetText };
     CTLSetMenu(&menu);INPInitialise();
     for (int i = 0;i < LYNX_MACHINES;i++) LYNXSetROM((LYNXMACHINE)i,romFiles[i].data,romFiles[i].size);
+    _LoadDOS();
     LYNXInitialise();
     SETLoad();
     _Options();
@@ -159,6 +177,9 @@ int MAINPROGRAM(void) {
     if (romOption != NULL) _OtherROM();
     if (wavOption != NULL) LYNXRecordSound(wavOption);
     #endif
+    for (int i = 0;i < LYNX_DRIVES;i++) {
+        if (diskOption[i] != NULL && !LYNXDiskInsert(i,diskOption[i])) LOG("%s isn't a disk",diskOption[i]);
+    }
     if (tapeOption != NULL) LYNXTapeStart(tapeOption,runOption);
     #ifdef CPU_DEBUGGER
     DBGSetMachine(LYNXPeek,LYNXDebugInfo,LYNXReset);
@@ -181,6 +202,7 @@ int MAINPROGRAM(void) {
         if (frame && framesOption > 0 && next >= framesOption) break;
         COMUpdate();
     }
+    LYNXDiskSave();
     LYNXRecordSoundEnd();
     if (screenshot != NULL && !_SavePicture()) return 1;
     if (dumpFile != NULL && !_SaveMemory()) return 1;

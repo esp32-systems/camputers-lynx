@@ -263,6 +263,19 @@ static void _Put(void) {
     if (argumentCount == 1 || LYNXTapeInsert(name)) _Reply("OK"); else _Error("no such tape",0);
 }
 
+//
+//      DISK <drive> ["-" or a name] : replies with what is in it.
+//
+static void _Disk(void) {
+    char name[FS_MAXFILENAMESIZE+1];
+    uint32_t drive;
+    if (!_Number(1,&drive) || drive >= LYNX_DRIVES) { _Error("arguments",0);return; }
+    const bool out = argumentCount > 2 && strcmp(arguments[2],"-") == 0;
+    if (argumentCount > 2 && !out && !_Name(2,name)) { _Error("arguments",0);return; }
+    if (argumentCount > 2 && !LYNXDiskInsert(drive,out ? NULL : name)) { _Error("no such disk",0);return; }
+    _Reply("OK ");_AddHex((const uint8_t *)LYNXDiskName(drive),strlen(LYNXDiskName(drive)));
+}
+
 static void _In(void) { _Reply("OK ");_AddHex((const uint8_t *)lynxConfig.tape,strlen(lynxConfig.tape)); }
 
 static void _Machine(void) {
@@ -496,6 +509,7 @@ static void _Execute(void) {
     else if (strcmp(word,"RENAME") == 0) _Rename();
     else if (strcmp(word,"PUT") == 0) _Put();
     else if (strcmp(word,"TAPE") == 0) _Tape();
+    else if (strcmp(word,"DISK") == 0) _Disk();
     else if (strcmp(word,"PORT") == 0) _Port();
     else if (strcmp(word,"SCREEN") == 0) _Screen();
     else if (strcmp(word,"MEMREAD") == 0) _Peek(true);

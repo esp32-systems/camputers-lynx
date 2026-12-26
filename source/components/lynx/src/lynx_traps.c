@@ -182,6 +182,7 @@ void LYNXTrapsFrame(void) {
         autoLoad = 0;
     }
     framesSinceScan++;
+    if (LYNXDiskIsBusy()) framesSinceScan = 0;                                      // (A format takes a long time.)
     if (pressFrames > 0) { pressFrames--;return; }
     if (typeFrom < typeTo && framesSinceScan > 200) { pressed = typing[typeFrom++];pressFrames = 8; }
 }

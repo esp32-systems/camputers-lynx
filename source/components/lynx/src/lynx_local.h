@@ -85,6 +85,15 @@ void TAPEWrite(uint8_t data);
 void TAPEStop(void);                                                                // Motor off : what was saved goes out
 
 //
+//      Disks (lynx_disk.c).
+//
+const uint8_t *DSKGetROM(void);                                                     // NULL if it isn't there now
+void DSKReset(void);
+void DSKUpdate(void);                                                               // Each frame
+uint8_t DSKRead(uint8_t port);                                                      // $50-$57
+void DSKWrite(uint8_t port,uint8_t data);                                           // $54-$58
+
+//
 //      The keyboard and joysticks (lynx_keyboard.c, lynx_joystick.c), sound (lynx_sound.c).
 //
 void LYNXKeyboardUpdate(void);
