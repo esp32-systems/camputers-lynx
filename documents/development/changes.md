@@ -2,7 +2,7 @@
 
 Newest first.
 
-## 26th December 2026 : since version 1.0
+## 26th December 2026 : version 1.1
 
 - **The board's green LED flashes while something loads.**
 - **The first gamepad is both joysticks**, as some games (Centipede) only read the right one. "First gamepad is" in the menu changes that.
