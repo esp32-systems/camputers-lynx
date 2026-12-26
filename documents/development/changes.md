@@ -4,6 +4,7 @@ Newest first.
 
 ## 26th December 2026 : since version 1.0
 
+- **The board's green LED flashes while something loads.**
 - **The first gamepad is both joysticks**, as some games (Centipede) only read the right one. "First gamepad is" in the menu changes that.
 - **"Load and run the tape" in the menu** runs the one that is in, and only asks for one if there is none.
 - **The menu doesn't flash** as the selection moves : only the rows that changed are drawn.

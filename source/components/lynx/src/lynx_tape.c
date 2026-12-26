@@ -26,6 +26,7 @@
 
 #include <stdlib.h>
 #include <ctype.h>
+#include "storage_module.h"
 #include "lynx_local.h"
 
 #define MAX_TAPE        (0x40000)
@@ -247,6 +248,7 @@ bool TAPESync(bool wantName) {
  * @return     -1 at the end of the tape
  */
 static int _NextByte(void) {
+    STGLoading();
     int next = current + 1;
     int end = (next < blockCount) ? blocks[next].start : tapeSize;
     if (current < 0) position = end;
