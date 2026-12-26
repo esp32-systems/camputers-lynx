@@ -5,7 +5,6 @@ Outstanding work only. **When something is done, take it out of here**, and tick
 ## On the board
 
 - Run `source/tests/compliance/compliance.py`.
-- Listen to the sound, and try gamepads. Neither has ever been done.
 
 ## Emulation
 
