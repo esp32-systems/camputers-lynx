@@ -19,3 +19,5 @@ On 26th December 2026 the 96K's disks were tried with Lynx DOS 1.0, on the PC :
 | Lynx Revival Group, volume 1 (800K) | Its files are listed |
 | CP/M 2.2 | It starts, and then sets up the 128K's screen, which isn't emulated |
 | Empty ones, 200K and 800K | Formatted, saved to, and loaded from again, with both drives (`source/tests/disk/disk.py`) |
+
+On the board, the same day : the files listed, a program loaded and saved on the 200K disk, `ZEN` started from the second drive, and the 70 compliance checks all passed.
