@@ -80,6 +80,9 @@ static int entryCount,entry,top;                                                
 static char directory[FS_MAXFILENAMESIZE+1] = "/";
 static char message[COLUMNS+1] = "";                                                // Said until the next key
 static char text[ROWS][COLUMNS+1];                                                  // What is shown
+static char shown[ROWS][COLUMNS];                                                   // What is on the display already
+static bool shownLit[ROWS];                                                         // and the row that is chosen
+static bool drawBox = true;                                                         // None of it is
 
 // *******************************************************************************************
 //
@@ -116,6 +119,11 @@ static void _ChangeMachine(int direction) {
 
 static void _Joysticks(char *buffer,int size) { snprintf(buffer,size,"%s",lynxConfig.joystick ? "Fitted" : "Not fitted"); }
 static void _ChangeJoysticks(int direction) { (void)direction;lynxConfig.joystick = !lynxConfig.joystick; }
+static void _First(char *buffer,int size) {
+    static const char *names[] = { "Left","Right","Left and right" };
+    snprintf(buffer,size,"%s",names[lynxConfig.firstStick]);
+}
+static void _ChangeFirst(int direction) { lynxConfig.firstStick = (lynxConfig.firstStick + direction + 3) % 3; }
 static void _PadKeys(char *buffer,int size) { snprintf(buffer,size,"%s",lynxConfig.padKeys ? "Cursors, space" : "No"); }
 static void _ChangePadKeys(int direction) { (void)direction;lynxConfig.padKeys = !lynxConfig.padKeys; }
 static void _Blanking(char *buffer,int size) { snprintf(buffer,size,"%s",lynxConfig.showBlanking ? "Grey" : "Black, as real"); }
@@ -162,19 +170,27 @@ static int kind = 0;                                                            
 static int specials = 0;                                                            // How many of the list aren't files
 
 static void _Browse(int k);
-static void _BrowseLoad(void) { _Browse(0); }
 static void _BrowseTape(void) { _Browse(1); }
+
+static void _LoadTape(void) {                                                       // The one that is in, or if there is none choose it
+    char name[FS_MAXFILENAMESIZE+1];
+    if (lynxConfig.tape[0] == '\0') { _Browse(0);return; }
+    snprintf(name,sizeof(name),"%s",lynxConfig.tape);
+    if (!_Load(name)) { _Say("It can't be used");return; }
+    MENClose();
+}
 static void _TapeName(char *buffer,int size) { snprintf(buffer,size,"%s",_Leaf(lynxConfig.tape[0] == '\0' ? NULL : lynxConfig.tape)); }
 
 static const ITEM items[] = {
     { "Reset",NULL,NULL,_Reset },
     { "Reset, clearing the memory",NULL,NULL,_ColdReset },
     { NULL,NULL,NULL,NULL },
-    { "Load and run a tape",NULL,NULL,_BrowseLoad },
     { "Tape",_TapeName,NULL,_BrowseTape },
+    { "Load and run the tape",NULL,NULL,_LoadTape },
     { NULL,NULL,NULL,NULL },
     { "Machine",_Machine,_ChangeMachine,NULL },
     { "Joystick interface",_Joysticks,_ChangeJoysticks,NULL },
+    { "First gamepad is",_First,_ChangeFirst,NULL },
     { "Gamepad as keys",_PadKeys,_ChangePadKeys,NULL },
     { "Blanking",_Blanking,_ChangeBlanking,NULL },
     { "Speed",_Speed,_ChangeSpeed,NULL },
@@ -323,16 +339,21 @@ static void _Draw(void) {
 
     uint8_t *fb = DSPGetFrameBuffer();
     if (fb == NULL) return;
-    DSPFillRect(BOX_X,BOX_Y,BOX_WIDTH,BOX_HEIGHT,COLOUR_BORDER);
-    for (int row = 0;row < ROWS;row++) {
-        uint32_t ink = (row == 0) ? COLOUR_TITLE : COLOUR_INK,paper = COLOUR_PAPER;
-        if (row == MENGetSelected()) { paper = ink;ink = COLOUR_PAPER; }
+    if (drawBox) DSPFillRect(BOX_X,BOX_Y,BOX_WIDTH,BOX_HEIGHT,COLOUR_BORDER);
+    for (int row = 0;row < ROWS;row++) {                                            // Only what has changed, or it flashes
+        const bool lit = row == MENGetSelected();
+        if (!drawBox && lit == shownLit[row] && memcmp(shown[row],text[row],COLUMNS) == 0) continue;
+        memcpy(shown[row],text[row],COLUMNS);shownLit[row] = lit;
+        const uint32_t colour = (row == 0) ? COLOUR_TITLE : COLOUR_INK,ink = lit ? COLOUR_PAPER : colour,paper = lit ? colour : COLOUR_PAPER;
         for (int column = 0;column < COLUMNS;column++) _DrawCharacter(fb,column,row,text[row][column],ink,paper);
+        if (!drawBox) DSPFlush(BOX_Y + (row + 1) * CELL_H,CELL_H);
     }
+    if (!drawBox) return;
     const char *commit = LYNXBuildCommit();                                           // In the frame's bottom edge, on the right
     int start = COLUMNS + 1 - (int)strlen(commit);
     for (int i = 0;commit[i] != '\0';i++) _DrawCharacter(fb,start + i,ROWS,commit[i],COLOUR_PAPER,COLOUR_BORDER);
     DSPFlush(BOX_Y,BOX_HEIGHT);
+    drawBox = false;
 }
 
 // *******************************************************************************************
@@ -351,7 +372,7 @@ void MENOpen(void) {
     if (DBGIsShowing()) return;
     #endif
     if (open) return;
-    open = changed = true;browsing = false;selected = 0;message[0] = '\0';
+    open = changed = drawBox = true;browsing = false;selected = 0;message[0] = '\0';
     SNDMute(true);
 }
 
@@ -403,6 +424,11 @@ static void _BrowseKey(uint8_t code) {
         case KEY_PAGEDOWN:  entry += LIST_ROWS;break;
         case KEY_ENTER: case KEY_KPENTER: _ChooseEntry();break;
         case KEY_ESC:       browsing = false;break;
+        default:
+            if (code >= KEY_A && code <= KEY_Z) for (int i = 1;i <= entryCount;i++) { // The first name with that letter, or the next
+                const int e = (entry + i) % entryCount;
+                if ((entries[e].name[0] | 0x20) == code - KEY_A + 'a') { entry = e;break; }
+            }
     }
     if (entry >= entryCount) entry = entryCount - 1;
     if (entry < 0) entry = 0;

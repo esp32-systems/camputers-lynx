@@ -31,7 +31,7 @@ uint8_t lynxBank2[0x4000];
 uint8_t lynxBank3[0x4000];
 uint8_t lynxPort80;
 uint64_t lynxTimeCPU,lynxTimeVideo,lynxTimeOther,lynxTStates;
-LYNXCONFIG lynxConfig = { LYNX_48K,1,true,false,true,"" };
+LYNXCONFIG lynxConfig = { LYNX_48K,1,true,2,false,true,"" };
 
 static int model;
 static uint8_t rom[LYNX_ROM_SIZE];                                                  // As it is

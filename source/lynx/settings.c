@@ -32,6 +32,8 @@ static int _GetMachine(void) { return LYNXGetMachine(); }
 static void _SetMachine(int machine) { LYNXSetMachine((LYNXMACHINE)machine); }
 static int _GetJoysticks(void) { return lynxConfig.joystick; }
 static void _SetJoysticks(int on) { lynxConfig.joystick = (on != 0); }
+static int _GetFirst(void) { return lynxConfig.firstStick; }
+static void _SetFirst(int which) { lynxConfig.firstStick = which; }
 static int _GetPadKeys(void) { return lynxConfig.padKeys; }
 static void _SetPadKeys(int on) { lynxConfig.padKeys = (on != 0); }
 static int _GetGrey(void) { return lynxConfig.showBlanking; }
@@ -45,6 +47,7 @@ static const struct {
 } settings[] = {
     { "machine",0,LYNX_MACHINES - 1,_GetMachine,_SetMachine },                      // 48K, 48K with ROM set 2, 96K
     { "joysticks",0,1,_GetJoysticks,_SetJoysticks },
+    { "firststick",0,2,_GetFirst,_SetFirst },                                       // Left, right, both
     { "padkeys",0,1,_GetPadKeys,_SetPadKeys },
     { "greyblanking",0,1,_GetGrey,_SetGrey },
     { "speed",0,LYNX_MAX_SPEED,LYNXGetSpeed,LYNXSetSpeed }                          // Times real speed, 0 for flat out

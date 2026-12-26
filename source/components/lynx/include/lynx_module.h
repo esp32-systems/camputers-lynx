@@ -31,6 +31,7 @@ typedef struct {
     int     model;                                                                  // LYNX_48K, LYNX_96K
     int     romSet;                                                                 // The 48K's : 1 or 2
     bool    joystick;                                                               // The Joystick Interface is fitted
+    int     firstStick;                                                             // The first gamepad's (and the keypad's) : 0 left, 1 right, 2 both
     bool    padKeys;                                                                // Gamepad 1 presses the cursor keys and space
     bool    showBlanking;                                                           // VSEL's blanking grey, not black
     char    tape[FS_MAXFILENAMESIZE+1];                                             // The tape in, or ""

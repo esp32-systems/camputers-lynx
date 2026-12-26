@@ -57,7 +57,7 @@ build/lynx -headless -type 'PRINT 6*7\n' -frames 500 -screenshot out.ppm
 
 The Lynx's other keys are where they are on a Lynx, so on some PC keyboards a few symbols are on other keys : `:` is on `'`, and `@` on `=`.
 
-USB gamepads 1 and 2 are the left and right joysticks, and so is the numeric keypad the left one (8, 2, 4, 6, and 0 or Enter to fire).
+The first USB gamepad is both of the Lynx's joysticks, as some games (Centipede) only read the right one. If there are two gamepads they are the left and the right. "First gamepad is" in the menu can make it only one of them. The numeric keypad (8, 2, 4, 6, and 0 or Enter to fire) goes with the first.
 
 ## The menu
 
@@ -67,7 +67,7 @@ Print Screen opens it over the display, and the Lynx stops until it is closed. U
 | --- | --- |
 | Reset | The memory is kept |
 | Reset, clearing the memory | As if it had been turned off and on |
-| Load and run a tape | Choose a `.tap` file. The Lynx starts again, as a 96K if it needs one, and its first program is loaded and run |
+| Load and run the tape | The tape that is in, or if there is none it asks for a `.tap` file. The Lynx starts again, as a 96K if it needs one, and its first program is loaded and run |
 | Tape | Only put one in, or take it out |
 | Machine | 48K, 48K with ROM set 2, or 96K. It starts again |
 | Joystick interface | Fitted, or not |
