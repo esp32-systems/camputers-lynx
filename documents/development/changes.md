@@ -2,6 +2,13 @@
 
 Newest first.
 
+## Not released yet
+
+- **`control.py` is the same in every one of these emulators.** What is only for this one is in `machine.py`, beside it. All the commands are in `documents/control.md`. Some have changed : `joy up 10` is `joy up:10`, `load <file>`, for one on the storage, is `start`, `run` takes its frames in decimal. It can `try` a file from the PC, and `shot` takes PNG or PPM.
+- **The debugger's keys are the same in every one of these emulators.** Up and Down move its memory, and Escape runs it. They are all in `documents/usage.md`.
+- **The debugger's cycles are those since the frame began**, in decimal.
+- **The debugger's names are green and its values cyan**, in columns.
+
 ## 26th December 2026 : version 1.2
 
 - **The 96K has its disks** : Lynx DOS, two drives, and `.ldf` files of 200K and 800K. They are chosen in the menu, with `-disk`, or `control.py disk`. "New disk, in B" makes one. It needs `lynxdos.rom` (`../roms.md`).

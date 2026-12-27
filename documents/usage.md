@@ -107,35 +107,22 @@ Scroll Lock stops the Z80 and shows the debugger : the code around PC, the regis
 
 | Key | |
 | --- | --- |
-| F5, Scroll Lock | Run (until Scroll Lock or a breakpoint) |
+| F5, Escape, Scroll Lock | Run (until Scroll Lock or a breakpoint) |
 | F7 | Step one instruction |
 | F8 | Step over |
 | F9 | Set a breakpoint at the code address |
 | F2 | Code address back to PC |
 | F1 | Reset |
 | 0-9, A-F | Type a code address ; with SHIFT or CTRL, the memory address |
+| Up, Down | The memory, a screenful back or on |
 | TAB (held) | Show the Lynx's display |
 
 ## Controlling it from the PC
 
-`source/scripts/control.py` controls the emulator, on the board over its USB-C cable or on the PC (`-r`, with the emulator started with `-control`). Run it alone for all the commands.
-
-| Command | |
-| --- | --- |
-| `ls`, `get`, `put`, `rm`, `mv`, `mkdir` | Files on the SD card |
-| `roms` | Put the ROMs on the SD card |
-| `load <file>`, `tape [file]`, `in` | Load and run a tape, only put one in, and show which is in |
-| `disk <0 \| 1> [file \| -]` | Show what is in a drive, change it, or take it out |
-| `machine [48k\|48k2\|96k]` | Show the machine, or change it |
-| `type <text>`, `ready`, `screen` | Type, wait for BASIC, and read the screen |
-| `key <keys>`, `joy <player> <buttons>` | Press keys, or hold a joystick |
-| `menu`, `shot [file]` | What the menu shows ; save the display, as a PNG file |
-| `reset`, `pause`, `resume`, `run <frames>`, `speed [n]` | |
-| `regs`, `peek`, `poke`, `memory`, `pages`, `port` | The registers, memory, latches and ports |
-| `bench`, `cores` | How fast it goes, and what each core is doing |
+`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
 
 ```
-python3 source/scripts/control.py put game.tap tapes/
-python3 source/scripts/control.py load /tapes/game.tap
-python3 source/scripts/control.py type 'PRINT 6*7\n'
+control.py try game.tap         copy a tape to the SD card, and run it
+control.py type 'PRINT 6*7\n'   type
+control.py shot                 save the display, as shot.png
 ```

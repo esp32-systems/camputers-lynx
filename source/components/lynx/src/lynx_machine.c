@@ -332,6 +332,9 @@ static bool _RunLine(void) {
  * @param[in]  draw  false : run it, but don't draw it
  */
 void LYNXRunFrame(bool draw) {
+    #ifdef CPU_DEBUGGER
+    DBGNewFrame();
+    #endif
     const uint64_t start = now,startUs = COMClockMicroseconds(),counted = lynxTimeCPU + lynxTimeVideo;
     frameCount++;
     VIDStartFrame(draw);
@@ -351,9 +354,9 @@ void LYNXRunFrame(bool draw) {
  */
 void LYNXDebugInfo(int line,char *buffer) {
     switch (line) {
-        case 0: sprintf(buffer,"LYNX %s",model == LYNX_96K ? "96K" : "48K");break;
-        case 1: sprintf(buffer,"$7F %02X  $80 %02X",bankLatch,lynxPort80);break;
-        case 2: sprintf(buffer,"DAC %02X  ready %d",dac,LYNXIsReady());break;
+        case 0: sprintf(buffer,"7F\t%02X\t80\t%02X",bankLatch,lynxPort80);break;
+        case 1: sprintf(buffer,"DAC\t%02X\tRY\t%d",dac,LYNXIsReady());break;
+        case 2: sprintf(buffer,"MD\t%s",model == LYNX_96K ? "96K" : "48K");break;
         default: buffer[0] = '\0';break;
     }
 }
