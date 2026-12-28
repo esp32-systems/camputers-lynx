@@ -13,12 +13,12 @@
 #
 #       They can't be downloaded from anywhere that is known to be allowed to give them away, so this looks
 #       through what you have, and in zip files, for the right ones, by their SHA-256. They are put in
-#       build/roms/lynx with their right names, where the PC's emulator looks as well as in /roms/lynx
+#       build/roms/camputers-lynx with their right names, where the PC's emulator looks as well as in /roms/camputers-lynx
 #       on its storage. "control.py roms" sends them from there to the SD card. See documents/roms.md.
 #
 import hashlib,os,sys,zipfile
 
-TARGET = os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../build/roms/lynx")
+TARGET = os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../build/roms/camputers-lynx")
 ROMS = {                                                                        # Bytes, and SHA-256
     "lynx48k-set1.rom":(16384,"d00c3eaafa93d180fac496b6335e5aff727e8835bfb408d1679fd33ef66f834d"),
     "lynx48k-set2.rom":(16384,"43d3e8004446ba2bf4e06efeaf17fe6c156247b34ca9a2e12aa798702a20919e"),

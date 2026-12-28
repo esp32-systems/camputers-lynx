@@ -78,7 +78,7 @@ Print Screen opens it over the display, and the Lynx stops until it is closed. U
 | Blanking | The parts of the picture that are blanked, while a program has the video RAM : grey, so they can be seen, or black, as on a Lynx |
 | Speed | Normal, 2, 4 or 8 times, or Turbo |
 
-The settings, and which tape and disks are in, are kept in `lynx.cfg` (on the SD card, in `/lynx`).
+The settings, and which tape and disks are in, are kept in `lynx.cfg` (on the SD card, in `/camputers-lynx`).
 
 ## Disks
 

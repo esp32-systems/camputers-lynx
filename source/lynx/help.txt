@@ -16,6 +16,6 @@
 
 Print Screen (or F12) the menu, Scroll Lock the debugger, Ctrl-F12 turbo, Ctrl-Escape restart.
 
-Its ROMs go in roms/lynx on the storage : see documents/roms.md.
+Its ROMs go in roms/camputers-lynx on the storage : see documents/roms.md.
 
 Example : lynx -load "tapes/games/sultan's maze.tap" -run

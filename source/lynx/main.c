@@ -25,7 +25,7 @@
 #include "z80_debugger.h"
 #endif
 
-static ROMFILE romFiles[LYNX_MACHINES + 1] = {                                      // In /roms/lynx, in LYNXMACHINE's order
+static ROMFILE romFiles[LYNX_MACHINES + 1] = {                                      // In /roms/camputers-lynx, in LYNXMACHINE's order
     { "lynx48k-set1.rom",0x4000,NULL },
     { "lynx48k-set2.rom",0x4000,NULL },
     { "lynx96k.rom",0x5000,NULL },
@@ -135,19 +135,19 @@ static bool _SaveMemory(void) {
  */
 static bool _LoadROMs(void) {
     CTLSetWaiting(true);
-    if (!ROMLoad("lynx",romFiles,CTLUpdate)) return false;
+    if (!ROMLoad("camputers-lynx",romFiles,CTLUpdate)) return false;
     CTLSetWaiting(false);
     return true;
 }
 
 /**
- * @brief      The 96K's DOS, if it is there : /roms/lynx/lynxdos.rom. Without it there are no disks.
+ * @brief      The 96K's DOS, if it is there : /roms/camputers-lynx/lynxdos.rom. Without it there are no disks.
  */
 static void _LoadDOS(void) {
     static uint8_t dos[LYNX_DOS_SIZE];
-    int32_t h = STGIsAvailable() ? FSOpenMode("/roms/lynx/lynxdos.rom",FSMODE_READ) : -1;
+    int32_t h = STGIsAvailable() ? FSOpenMode("/roms/camputers-lynx/lynxdos.rom",FSMODE_READ) : -1;
     #ifdef RUNTIME
-    if (h < 0) h = FSOpenMode("/build/roms/lynx/lynxdos.rom",FSMODE_READ);
+    if (h < 0) h = FSOpenMode("/build/roms/camputers-lynx/lynxdos.rom",FSMODE_READ);
     #endif
     if (h < 0) return;
     if (FSRead(h,dos,LYNX_DOS_SIZE) == LYNX_DOS_SIZE) LYNXSetDOS(dos);

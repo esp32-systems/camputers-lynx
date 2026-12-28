@@ -20,7 +20,7 @@ from control import *
 
 NAME = "the Lynx"
 GREETING = "LYNXCONTROL"
-ROMS = "lynx"
+ROMS = "camputers-lynx"
 HAS = "try sound regs load type joy screen menu"
 FRAME_RATE = 50
 PARTS = [("Z80","the Z80"),("Video","making the picture"),("Others","the 6845, sound and keyboard")]
@@ -29,7 +29,7 @@ FLAGS = ("AF","SZ5H3PNC")
 JOYSTICK = { "up":0x01,"down":0x02,"left":0x04,"right":0x08,"fire":0x10 }
 JOYSTICK_WORD = "JOY"
 DRIVES = { "0":"0","1":"1" }
-START_DIRECTORY = "/lynx"
+START_DIRECTORY = "/camputers-lynx"
 BARE_NONE = True
 LOAD_AT = None
 TYPING = None

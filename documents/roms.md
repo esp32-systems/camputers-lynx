@@ -4,11 +4,11 @@ The Lynx needs three : one for the 96K, and the 48K's two versions. None is in t
 
 ## Where they go
 
-**`/roms/lynx/` on the SD card**, each as a file of its own, with the name it has below. Make the two directories, and put them there.
+**`/roms/camputers-lynx/` on the SD card**, each as a file of its own, with the name it has below. Make the two directories, and put them there.
 
 - If any is missing, or is the wrong size, the display lists it. It starts by itself when they are all there.
 - Or send them from the PC to a board that is running, even one that is waiting for them : `python3 source/scripts/control.py roms`.
-- **On the PC** the "SD card" is the `-storage` directory, so it is `roms/lynx/` in that. If they aren't there, `build/roms/lynx/`, beside the program, is looked in. That is where `getroms.py` puts them.
+- **On the PC** the "SD card" is the `-storage` directory, so it is `roms/camputers-lynx/` in that. If they aren't there, `build/roms/camputers-lynx/`, beside the program, is looked in. That is where `getroms.py` puts them.
 
 ## What is needed
 
@@ -26,7 +26,7 @@ Each is its chips joined, in that order.
 - **From your own Lynx.**
 - No place was found that is known to be allowed to give them away.
 
-If you have them under other names, as separate chips, or in a zip file, this finds them by their SHA-256, joins them, and puts them in `build/roms/lynx` with the right names :
+If you have them under other names, as separate chips, or in a zip file, this finds them by their SHA-256, joins them, and puts them in `build/roms/camputers-lynx` with the right names :
 
 ```
 python3 source/scripts/getroms.py <directory or .zip>
