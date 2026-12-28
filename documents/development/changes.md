@@ -4,7 +4,7 @@ Newest first.
 
 ## Not released yet
 
-- **Its directories on the SD card have the same name as the project** : `/lynx` is now `/camputers-lynx`, and `/roms/lynx` is `/roms/camputers-lynx`. Rename yours, or it won't find your files.
+- **On the SD card, everything is in `/camputers-lynx`** : the ROMs in `/camputers-lynx/system`, which were in `/roms`. It was `/lynx` for the rest. Move yours, or it won't find them.
 
 ## 28th December 2026 : version 1.3
 
