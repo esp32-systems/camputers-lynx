@@ -2,7 +2,7 @@
 
 Newest first.
 
-## Not released yet
+## 28th December 2026 : version 1.4
 
 - **On the SD card, everything is in `/camputers-lynx`** : the ROMs in `/camputers-lynx/system`, which were in `/roms`. It was `/lynx` for the rest. Move yours, or it won't find them.
 
