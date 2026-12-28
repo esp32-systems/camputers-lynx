@@ -84,6 +84,14 @@ static char shown[ROWS][COLUMNS];                                               
 static bool shownLit[ROWS];                                                         // and the row that is chosen
 static bool drawBox = true;                                                         // None of it is
 
+/**
+ * @brief      A list that would start at the top of the storage starts in the computer's own directory, if there is one.
+ */
+static void _StartAtHome(void) {
+    FSOBJECTINFO info;
+    if (strcmp(directory,"/") == 0 && FSStatus("/camputers-lynx",&info) >= 0 && info.isDirectory) strcpy(directory,"/camputers-lynx");
+}
+
 // *******************************************************************************************
 //
 //                                      What it can do
@@ -284,6 +292,7 @@ static void _Browse(int k) {
     if (!STGIsAvailable()) { _Say("There is no storage");return; }
     if (entries == NULL) entries = malloc(sizeof(ENTRY) * MAX_ENTRIES);
     if (entries == NULL) { _Say("There is no memory for it");return; }
+    _StartAtHome();
     browsing = true;kind = k;
     _ReadDirectory();
 }

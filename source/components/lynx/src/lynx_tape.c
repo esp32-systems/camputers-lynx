@@ -33,7 +33,11 @@
 #define MAX_BLOCKS      (128)
 #define MAX_SAVE        (0x10400)
 #define LEADER          (256)                                                       // $00s before a block
+#ifdef RUNTIME
 #define SAVE_DIRECTORY  "/saved"
+#else
+#define SAVE_DIRECTORY  "/camputers-lynx/saved"                                     // The rest of the card is for other things.
+#endif
 #define TOP_48K         (0xA000)                                                    // The end of a 48K's user RAM
 #define BASIC_START     (0x6700)                                                    // BASIC programs are above here
 
@@ -302,6 +306,7 @@ void TAPEStop(void) {
         _SavedName(file,name);
         int32_t h = -1;
         if (STGIsAvailable()) {
+            if (sizeof(SAVE_DIRECTORY) > 8) FSCreateDirectory("/camputers-lynx");
             FSCreateDirectory(SAVE_DIRECTORY);                                      // (It may be there already.)
             if (FSCreate(file) >= 0) h = FSOpen(file);
         }

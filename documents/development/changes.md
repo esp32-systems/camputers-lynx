@@ -5,6 +5,7 @@ Newest first.
 ## 28th December 2026 : version 1.4
 
 - **On the SD card, everything is in `/camputers-lynx`** : the ROMs in `/camputers-lynx/system`, which were in `/roms`. It was `/lynx` for the rest. Move yours, or it won't find them.
+- **The menu's lists start in `/camputers-lynx`**, if it is there and nothing has been chosen yet, and not at the top of the card. What `SAVE` makes is in `saved` in it, not in `/saved`.
 
 ## 28th December 2026 : version 1.3
 
