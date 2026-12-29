@@ -88,6 +88,7 @@ void TAPEStop(void);                                                            
 //      Disks (lynx_disk.c).
 //
 const uint8_t *DSKGetROM(void);                                                     // NULL if it isn't there now
+void LYNXDiskConnected(void);                                                       // The first disk is in : the ROM is there
 void DSKReset(void);
 void DSKUpdate(void);                                                               // Each frame
 uint8_t DSKRead(uint8_t port);                                                      // $50-$57

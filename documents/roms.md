@@ -4,11 +4,11 @@ The Lynx needs three : one for the 96K, and the 48K's two versions. None is in t
 
 ## Where they go
 
-**`/camputers-lynx/system/` on the SD card**, each as a file of its own, with the name it has below. Make the two directories, and put them there.
+**`/systems/roms/camputers-lynx/` on the SD card**, each as a file of its own, with the name it has below. Make the two directories, and put them there.
 
 - If any is missing, or is the wrong size, the display lists it. It starts by itself when they are all there.
 - Or send them from the PC to a board that is running, even one that is waiting for them : `python3 source/scripts/control.py roms`.
-- **On the PC** the "SD card" is the `-storage` directory, so it is `camputers-lynx/system/` in that. If they aren't there, `build/roms/camputers-lynx/`, beside the program, is looked in. That is where `getroms.py` puts them.
+- **On the PC** the "SD card" is the `-storage` directory, so it is `systems/roms/camputers-lynx/` in that. If they aren't there, `build/roms/camputers-lynx/`, beside the program, is looked in. That is where `getroms.py` puts them.
 
 ## What is needed
 

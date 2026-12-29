@@ -37,6 +37,7 @@ static FDC fdc;
 static uint8_t rom[LYNX_DOS_SIZE];
 static bool hasROM = false;
 static uint8_t latch;
+static bool isConnected = false;                                                     // The pack : from when a disk goes in
 static char where[LYNX_DRIVES][FS_MAXFILENAMESIZE+1];
 
 void LYNXSetDOS(const uint8_t *data) { hasROM = data != NULL;if (hasROM) memcpy(rom,data,sizeof(rom)); }
@@ -45,9 +46,10 @@ const char *LYNXDiskName(int drive) { return where[drive]; }
 bool LYNXDiskIsBusy(void) { return FDCIsBusy(&fdc); }
 
 /**
- * @brief      The ROM, if it is there now.
+ * @brief      The ROM, if it is there now. It covers RAM that some of the 96K's tapes use (Jet Set Willy), so without a disk
+ *             the pack isn't connected.
  */
-const uint8_t *DSKGetROM(void) { return (hasROM && !(latch & ROM_OUT)) ? rom : NULL; }
+const uint8_t *DSKGetROM(void) { return (hasROM && isConnected && !(latch & ROM_OUT)) ? rom : NULL; }
 
 static void *_Allocate(int size) {
     #ifdef RUNTIME
@@ -161,6 +163,7 @@ bool LYNXDiskInsert(int drive,const char *name) {
     free(fdc.disk[drive].data);
     fdc.disk[drive] = new;
     snprintf(where[drive],sizeof(where[drive]),"%s",name);
+    if (name[0] != '\0' && !isConnected) { isConnected = true;LYNXDiskConnected(); }
     return true;
 }
 
@@ -193,7 +196,14 @@ void DSKUpdate(void) {
 //
 // *******************************************************************************************
 
-void DSKReset(void) { LYNXDiskSave();latch = 0;FDCReset(&fdc); }
+/**
+ * @brief      The pack stays until a reset when its last disk is taken out, as DOS may be running.
+ */
+void DSKReset(void) {
+    LYNXDiskSave();latch = 0;FDCReset(&fdc);
+    isConnected = false;
+    for (int i = 0;i < LYNX_DRIVES;i++) isConnected = isConnected || where[i][0] != '\0';
+}
 
 static int64_t _Now(void) { return (lynxTStates + z80.elapsed) / (LYNX_CLOCK / 1000000); }
 

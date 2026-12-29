@@ -24,8 +24,8 @@ def Check(what,ok):
 if len(sys.argv) != 2: sys.exit("disk.py <directory of ROMs>")
 failed = 0
 with tempfile.TemporaryDirectory() as storage:
-    os.makedirs(storage + "/camputers-lynx/system")
-    for name in ROMS: shutil.copy(os.path.join(sys.argv[1],name),storage + "/camputers-lynx/system/" + name)
+    os.makedirs(storage + "/systems/roms/camputers-lynx")
+    for name in ROMS: shutil.copy(os.path.join(sys.argv[1],name),storage + "/systems/roms/camputers-lynx/" + name)
     def Data(name): return open(os.path.join(storage,name),"rb").read()
     for name,size,frames in (("small.ldf",204800,9000),("large.ldf",819200,20000)):
         with open(os.path.join(storage,name),"wb") as f: f.write(bytes(size))

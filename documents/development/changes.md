@@ -2,14 +2,13 @@
 
 Newest first.
 
-## Since version 1.4
+## 29th December 2026 : version 1.4
 
+- **On the SD card, the ROMs go in `/systems/roms/camputers-lynx`**, which were in `/roms`. **Everything else is in `/camputers-lynx`**, which was `/lynx`. Move yours, or it won't find them.
 - **A quick tap of Scroll Lock always stops it for the debugger**, and quick taps of the debugger's own keys work too. One that was let go before the debugger looked was missed.
-
-## 28th December 2026 : version 1.4
-
-- **On the SD card, everything is in `/camputers-lynx`** : the ROMs in `/camputers-lynx/system`, which were in `/roms`. It was `/lynx` for the rest. Move yours, or it won't find them.
 - **The menu's lists start in `/camputers-lynx`**, if it is there and nothing has been chosen yet, and not at the top of the card. What `SAVE` makes is in `saved` in it, not in `/saved`.
+- **The lists of files show everything.** What can't be used here is grey, after the rest.
+- **The disk system's ROM is only there once a disk has gone in**, so Jet Set Willy runs on the 96K. The ROM covered the memory that it uses.
 
 ## 28th December 2026 : version 1.3
 

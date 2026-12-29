@@ -17,6 +17,7 @@ What isn't emulated, or isn't exactly.
 
 - **Only on the 96K.** The CP/M disks start, but they are for the 128K Lynx, so they don't run.
 - **A drive is the kind its disk is** : one side and 40 tracks for a 200K file, two and 80 for 800K. Real 800K drives could read 200K disks with a program.
+- **The disk system is only there while a disk is in**, or was at the last restart. Its ROM covers memory that some of the 96K's tapes use, such as Jet Set Willy. If one stops with "NOT YET IMPLEMENTED", take the disks out and restart.
 - **Copy protection isn't kept**, as an `.ldf` file is only the sectors.
 
 ## The machine

@@ -107,6 +107,8 @@ static uint8_t _In(uint16_t port) {
     return 0xFF;
 }
 
+void LYNXDiskConnected(void) { dosROM = (model == LYNX_96K) ? DSKGetROM() : NULL; }
+
 /**
  * @brief      OUT : the bank latch ($7F), the video latch ($80), the DAC ($84), the 6845.
  */
