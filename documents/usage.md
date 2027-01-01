@@ -21,6 +21,8 @@ Options go after `ARGS=`, in quotes : `make -C source/lynx run ARGS="-96k"`.
 
 | Option | Does |
 | --- | --- |
+| `<file>` | Start this file, from anywhere on the PC. It can be before or after the options |
+| `-start <file>` | Start one that is on the storage |
 | `-48k`, `-set2`, `-96k` | Which Lynx : a 48K, a 48K with ROM set 2, or a 96K. Without one, the last that the menu chose, and at first a 48K |
 | `-load <file>` | Put a tape in, and load its first program. If it needs a 96K, that is used |
 | `-disk <file>`, `-disk1 <file>` | Put an `.ldf` disk in the 96K's drive A, or B |
