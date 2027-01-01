@@ -14,7 +14,7 @@
                       alternate green, green, and the registers
   -wav <file>         record the sound (16 bit mono)
 
-Print Screen (or F12) the menu, Scroll Lock the debugger, Ctrl-F12 turbo, Ctrl-Escape restart.
+Ctrl-F11 the menu, Scroll Lock the debugger, Ctrl-F12 turbo, Ctrl-Escape restart.
 
 Its ROMs go in roms/camputers-lynx on the storage : see documents/roms.md.
 

@@ -9,7 +9,7 @@ This is an emulator for the Camputers Lynx, a British home computer of 1983, as 
 | **Tapes** | `.tap` files load at once. What is saved goes into a new one. |
 | **Disks** | The 96K's, with Lynx DOS : `.ldf` files of 200K and 800K, read, written and formatted. |
 | **The picture** | Eight colours, with the Lynx's blanking while a program has the video RAM. |
-| **The menu (Print Screen)** | Tapes, which Lynx, joysticks and the speed. |
+| **The menu (Ctrl-F11)** | Tapes, which Lynx, joysticks and the speed. |
 | **The debugger (Scroll Lock)** | The registers, code disassembled, the latches and memory. Step, step over, run to a breakpoint, reset. |
 
 ```

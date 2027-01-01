@@ -10,7 +10,7 @@
 // *******************************************************************************************
 //
 //      Runs the Lynx in real time, a frame (a 50th of a second) at a time. Scroll Lock stops it, in the
-//      debugger (the runtime's -debug starts it stopped), and Print Screen opens the menu. In the runtime
+//      debugger (the runtime's -debug starts it stopped), and Ctrl-F11 opens the menu. In the runtime
 //      the options in help.txt can be given.
 //
 
@@ -186,7 +186,7 @@ int MAINPROGRAM(void) {
     DBGSetMachine(LYNXPeek,LYNXDebugInfo,LYNXReset);
     DBGSetIdle(CTLUpdate);                                                          // Commands work in the debugger too.
     #endif
-    LOG("Camputers Lynx %s : Print Screen the menu, Scroll Lock the debugger",LYNXMachineName(LYNXGetMachine()));
+    LOG("Camputers Lynx %s : Ctrl-F11 the menu, Scroll Lock the debugger",LYNXMachineName(LYNXGetMachine()));
     LYNXStartClock();
     while (COMAppRunning()) {
         CTLUpdate();                                                                // Commands from control.py
