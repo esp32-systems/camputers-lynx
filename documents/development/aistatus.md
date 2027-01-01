@@ -16,7 +16,7 @@ It follows the reference design, `/aux/systems/common/reference.md`.
 | --- | --- |
 | `source/lynx` | The application : options, ROMs, keys, menu, settings |
 | `source/components/lynx` | The machine : `components/lynx.md` has its files |
-| `source/components/z80` | The Aquarius+'s Z80, with `Z80_M1WAIT` and `Z80_TRAP` added |
+| `source/shared/parts/z80` | The Aquarius+'s Z80, with `Z80_M1WAIT` and `Z80_TRAP` added |
 | The other components | The X16's |
 | `hardware.md` | How the Lynx works, each fact with its source |
 | `disks/tapes`, `documents/reference` | Tapes, and the ROMs, manuals and schematics. Not committed |
