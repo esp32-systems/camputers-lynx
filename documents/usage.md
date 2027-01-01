@@ -78,7 +78,7 @@ Print Screen opens it over the display, and the Lynx stops until it is closed. U
 | Blanking | The parts of the picture that are blanked, while a program has the video RAM : grey, so they can be seen, or black, as on a Lynx |
 | Speed | Normal, 2, 4 or 8 times, or Turbo |
 
-The settings, and which tape and disks are in, are kept in `lynx.cfg` (on the SD card, in `/camputers-lynx`).
+The settings, and which tape and disks are in, are kept in `lynx.cfg` (on the SD card, in `/software/camputers-lynx`).
 
 ## Disks
 
@@ -98,7 +98,7 @@ They are for the 96K, and need its DOS ROM (`roms.md`). `.ldf` files are 200K (4
 - **`.tap` files** hold what is on a tape, without the leaders. One can have several programs.
 - **A tape in parts**, named `name (1).tap`, `name (2).tap` and so on, is read as one. Choose the first.
 - **`LOAD "name"`** finds the program on the tape that is in, and loads it at once. `LOAD ""` takes the next.
-- **`SAVE "name"`** makes `saved/name.tap` (on the board, in `/camputers-lynx`), which is then the tape in. `LOAD` looks there too. The tapes you have are never changed.
+- **`SAVE "name"`** makes `saved/name.tap` (on the board, in `/software/camputers-lynx`), which is then the tape in. `LOAD` looks there too. The tapes you have are never changed.
 - **A real cassette** : `source/scripts/wav2tap.py` makes a `.tap` of a recording, and `tap2wav.py` does the opposite.
 
 ## The debugger
